@@ -1,0 +1,30 @@
+object:
+  apiVersion: lodia.io/v1alpha1
+  kind: Backup
+  metadata:
+    creationTimestamp: '2026-12-26T17:54:51Z'
+    finalizers:
+    - lodia.io/restore-source
+    generation: 1
+    labels:
+      lodia.io/control-plane: dev
+    name: dev-pre-upgrade-v1.38-7bcc9637-d416-43a0-9021-f9d3a92ba77b-20261226175445
+    namespace: team-a
+    resourceVersion: '6337'
+    uid: 69c86864-fa2d-4da1-a995-ed6082f0271d
+  spec:
+    controlPlaneRef:
+      name: dev
+  status:
+    conditions:
+    - lastTransitionTime: '2026-12-26T17:54:51Z'
+      message: Etcd dev-etcd of ControlPlane dev has no backup store
+      observedGeneration: 1
+      reason: NoBackupStore
+      status: 'False'
+      type: Ready
+cells:
+  Name: dev-pre-upgrade-v1.38-7bcc9637-d416-43a0-9021-f9d3a92ba77b-20261226175445
+  ControlPlane: dev
+  Ready: 'False'
+  Reason: NoBackupStore

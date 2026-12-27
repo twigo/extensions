@@ -1,0 +1,48 @@
+health: pending
+page:
+  sentence: 2 of 2 objects differ from Git
+  vitals:
+    - label: Sync
+      value: OutOfSync
+    - label: Health
+      value: Missing
+    - label: Goes to
+      value: helm-guestbook
+  sections:
+    - title: Objects
+      summary: 2 of 2 out of sync
+      tone: warning
+      table:
+        columns:
+          - Kind
+          - Name
+          - Sync
+        rows:
+          - - Service
+            - link:
+                group: ""
+                kind: Service
+                namespace: helm-guestbook
+                name: helm-guestbook
+              text: helm-guestbook
+            - text: OutOfSync
+              tone: warning
+          - - Deployment
+            - link:
+                group: apps
+                kind: Deployment
+                namespace: helm-guestbook
+                name: helm-guestbook
+              text: helm-guestbook
+            - text: OutOfSync
+              tone: warning
+    - title: Source
+      fields:
+        - label: Repository
+          value: https://github.com/argoproj/argocd-example-apps.git
+        - label: Path
+          value: helm-guestbook
+        - label: Revision
+          value: HEAD
+        - label: Sync
+          value: By hand

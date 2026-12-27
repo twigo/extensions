@@ -1,0 +1,203 @@
+object:
+  apiVersion: kamaji.clastix.io/v1alpha1
+  kind: TenantControlPlane
+  metadata:
+    creationTimestamp: '2026-12-27T03:49:07Z'
+    finalizers:
+    - finalizer.kamaji.clastix.io
+    generation: 2
+    name: search
+    namespace: tenants
+    resourceVersion: '94941'
+    uid: ab89a27f-7a54-4bb4-ae4d-4601d635f3d9
+  spec:
+    addons:
+      coreDNS: {}
+      kubeProxy: {}
+    controlPlane:
+      deployment:
+        additionalMetadata: {}
+        nodeSelector:
+          pool: tenants
+        podAdditionalMetadata: {}
+        registrySettings:
+          apiServerImage: kube-apiserver
+          controllerManagerImage: kube-controller-manager
+          registry: registry.k8s.io
+          schedulerImage: kube-scheduler
+        replicas: 1
+        serviceAccountName: default
+        strategy:
+          rollingUpdate:
+            maxSurge: 100%
+            maxUnavailable: 0
+          type: RollingUpdate
+      service:
+        additionalMetadata: {}
+        serviceType: NodePort
+    dataStore: default
+    kubernetes:
+      admissionControllers:
+      - CertificateApproval
+      - CertificateSigning
+      - CertificateSubjectRestriction
+      - DefaultIngressClass
+      - DefaultStorageClass
+      - DefaultTolerationSeconds
+      - LimitRanger
+      - MutatingAdmissionWebhook
+      - NamespaceLifecycle
+      - PersistentVolumeClaimResize
+      - Priority
+      - ResourceQuota
+      - RuntimeClass
+      - ServiceAccount
+      - StorageObjectInUseProtection
+      - TaintNodesByCondition
+      - ValidatingAdmissionWebhook
+      kubelet:
+        cgroupfs: systemd
+        preferredAddressTypes:
+        - InternalIP
+        - ExternalIP
+        - Hostname
+      version: v1.36.3
+    networkProfile:
+      address: 172.18.0.2
+      clusterDomain: cluster.local
+      dnsServiceIPs:
+      - 10.96.0.10
+      podCidr: 10.244.0.0/16
+      podCidrs:
+      - 10.244.0.0/16
+      port: 31445
+      serviceCidr: 10.96.0.0/16
+      serviceCidrs:
+      - 10.96.0.0/16
+    writePermissions: {}
+  status:
+    addons:
+      coreDNS:
+        enabled: false
+      konnectivity:
+        agent: {}
+        certificate: {}
+        clusterrolebinding: {}
+        configMap: {}
+        enabled: false
+        kubeconfig: {}
+        sa: {}
+        service:
+          loadBalancer: {}
+          name: ''
+          namespace: ''
+          port: 0
+      kubeProxy:
+        enabled: false
+    certificates:
+      apiServer:
+        checksum: e3341ad48f57b8ddc8a7706a4ec9e5ab
+        lastUpdate: '2026-12-27T03:49:15Z'
+        secretName: search-api-server-certificate
+      apiServerKubeletClient:
+        checksum: 5ecd309e21d0480094b9e6de783ab27e
+        lastUpdate: '2026-12-27T03:49:15Z'
+        secretName: search-api-server-kubelet-client-certificate
+      ca:
+        checksum: ed00a3801f7c2826f6104f2318aff952
+        lastUpdate: '2026-12-27T03:49:14Z'
+        secretName: search-ca
+      frontProxyCA:
+        checksum: a3f0e7928e38bcbe9d080c6e34614f4e
+        lastUpdate: '2026-12-27T03:49:15Z'
+        secretName: search-front-proxy-ca-certificate
+      frontProxyClient:
+        checksum: 8d8c5415f2ea8fcd839d70b53efc7bec
+        lastUpdate: '2026-12-27T03:49:16Z'
+        secretName: search-front-proxy-client-certificate
+      sa:
+        checksum: 57ae4ec788f7a5f3de299c4010e43d6c
+        lastUpdate: '2026-12-27T03:49:15Z'
+        secretName: search-sa-certificate
+    conditions:
+    - lastTransitionTime: '2026-12-27T03:49:14Z'
+      message: the Tenant Control Plane is in NotReady status
+      observedGeneration: 2
+      reason: NotReady
+      status: 'False'
+      type: Ready
+    controlPlaneEndpoint: 172.18.0.2:31445
+    kubeadmPhase:
+      bootstrapToken: {}
+    kubeadmconfig:
+      checksum: ce1afd04b6617778c9e99b3dbf3d1d90
+      configmapName: search-kubeadmconfig
+      lastUpdate: '2026-12-27T03:49:14Z'
+    kubeconfig:
+      admin:
+        checksum: c572c2fc182f08096dd12218818cfd0d
+        lastUpdate: '2026-12-27T03:49:16Z'
+        secretName: search-admin-kubeconfig
+      controllerManager:
+        checksum: a6c470a33cae9306241d9cf0bbad9d6d
+        lastUpdate: '2026-12-27T03:49:17Z'
+        secretName: search-controller-manager-kubeconfig
+      scheduler:
+        checksum: 76d5f825e7ce591ea3cfab53ead28903
+        lastUpdate: '2026-12-27T03:49:17Z'
+        secretName: search-scheduler-kubeconfig
+    kubernetesResources:
+      deployment:
+        conditions:
+        - lastTransitionTime: '2026-12-27T03:49:17Z'
+          lastUpdateTime: '2026-12-27T03:49:17Z'
+          message: Deployment does not have minimum availability.
+          reason: MinimumReplicasUnavailable
+          status: 'False'
+          type: Available
+        - lastTransitionTime: '2026-12-27T03:49:17Z'
+          lastUpdateTime: '2026-12-27T03:49:17Z'
+          message: ReplicaSet "search-59d9fb76fd" is progressing.
+          reason: ReplicaSetUpdated
+          status: 'True'
+          type: Progressing
+        lastUpdate: '2026-12-27T03:50:01Z'
+        name: search
+        namespace: tenants
+        observedGeneration: 1
+        replicas: 1
+        selector: kamaji.clastix.io/name=search
+        terminatingReplicas: 0
+        unavailableReplicas: 1
+        updatedReplicas: 1
+      service:
+        loadBalancer: {}
+        name: search
+        namespace: tenants
+        port: 31445
+      version:
+        status: NotReady
+    observedGeneration: 2
+    storage:
+      certificate:
+        checksum: c5df4aaacebd2138318f154dcfda4a2d
+        lastUpdate: '2026-12-27T03:49:17Z'
+        secretName: search-datastore-certificate
+      config:
+        checksum: c98e05ff0aa8b3884670728105bae665
+        secretName: search-datastore-config
+      dataStoreName: default
+      driver: etcd
+      setup:
+        checksum: c98e05ff0aa8b3884670728105bae665
+        lastUpdate: '2026-12-27T03:49:17Z'
+        schema: ab89a27f-7a54-4bb4-ae4d-4601d635f3d9
+        user: ab89a27f-7a54-4bb4-ae4d-4601d635f3d9
+cells:
+  Name: search
+  Version: v1.36.3
+  Installed Version: 
+  Status: NotReady
+  Control-Plane endpoint: 172.18.0.2:31445
+  Kubeconfig: search-admin-kubeconfig
+  Datastore: default

@@ -1,0 +1,177 @@
+---
+cells:
+  Version: v1.38.0
+  Ready: 'True'
+  Reason: Ready
+object:
+  apiVersion: lodia.io/v1alpha1
+  kind: ControlPlane
+  metadata:
+    name: dev
+    namespace: team-a
+  spec:
+    endpoint:
+      nodePort: {}
+    networking:
+      clusterDomain: cluster.local
+      podCIDRs:
+      - 10.244.0.0/16
+      serviceCIDRs:
+      - 10.96.0.0/16
+    version: v1.38.0
+  status:
+    addons:
+      clientTrustReductionTime: '2026-12-26T17:51:53Z'
+      endpoint:
+        apiServer:
+          host: 172.18.0.9
+          port: 31931
+        inCluster:
+          host: 172.18.0.9
+          port: 31931
+        konnectivity:
+          host: 172.18.0.9
+          port: 31927
+      operatorRevision: v0.1.0-alpha.9+a9397ace2cedfbc3d4a7a41ff9605e87a1b6f09dcc61d1de1309da719d5be53e
+      version: v1.38.0
+    certificatesNotAfter: '2027-12-26T17:51:53Z'
+    components:
+      apiServer:
+        clientTrustReductionTime: '2026-12-26T17:51:53Z'
+        desiredReplicas: 1
+        readyReplicas: 1
+        updatedReplicas: 1
+        version: v1.38.0
+      controllerManager:
+        desiredReplicas: 1
+        readyReplicas: 1
+        updatedReplicas: 1
+        version: v1.38.0
+      scheduler:
+        desiredReplicas: 1
+        readyReplicas: 1
+        updatedReplicas: 1
+        version: v1.38.0
+    conditions:
+    - lastTransitionTime: '2026-12-26T17:52:23Z'
+      message: https://172.18.0.9:31931/readyz answered 200, and 172.18.0.9:31927 completed a TLS handshake
+      observedGeneration: 2
+      reason: Reachable
+      status: 'True'
+      type: Reachable
+    - lastTransitionTime: '2026-12-26T17:52:29Z'
+      message: the leader Leases of kube-controller-manager and kube-scheduler are renewed
+      observedGeneration: 2
+      reason: Leading
+      status: 'True'
+      type: ControllersLeading
+    - lastTransitionTime: '2026-12-26T17:52:23Z'
+      message: lodia:operator, lodia:cluster-admins and lodia:kubelet-api-admins are bound
+      observedGeneration: 2
+      reason: Bound
+      status: 'True'
+      type: AccessReady
+    - lastTransitionTime: '2026-12-26T17:52:24Z'
+      message: 39 objects are applied and the inventory is pruned
+      observedGeneration: 2
+      reason: Applied
+      status: 'True'
+      type: AddonsApplied
+    - lastTransitionTime: '2026-12-26T17:51:53Z'
+      message: coredns 0 of 2 available
+      observedGeneration: 2
+      reason: RolloutPending
+      status: 'False'
+      type: AddonsAvailable
+    - lastTransitionTime: '2026-12-26T17:51:53Z'
+      message: Etcd dev-etcd has no backup store
+      observedGeneration: 2
+      reason: NoBackupStore
+      status: 'False'
+      type: BackupReady
+    - lastTransitionTime: '2026-12-26T17:51:53Z'
+      message: 0 of 0 counted nodes are silent; fewer than 2 are counted
+      observedGeneration: 2
+      reason: NotHeld
+      status: 'False'
+      type: ControllerManagerHeld
+    - lastTransitionTime: '2026-12-26T17:54:59Z'
+      message: no upgrade is running
+      observedGeneration: 2
+      reason: Idle
+      status: 'False'
+      type: Progressing
+    - lastTransitionTime: '2026-12-26T17:52:29Z'
+      message: CertificatesReady, DatastoreReady, APIServerReady, AccessReady, AddonsApplied, Reachable and ControllersLeading are True
+      observedGeneration: 2
+      reason: Ready
+      status: 'True'
+      type: Ready
+    - lastTransitionTime: '2026-12-26T17:51:53Z'
+      message: every certificate verifies and is valid beyond its renewal time
+      observedGeneration: 2
+      reason: Issued
+      status: 'True'
+      type: CertificatesReady
+    - lastTransitionTime: '2026-12-26T17:51:53Z'
+      message: no CA expires within 365d
+      observedGeneration: 2
+      reason: Valid
+      status: 'True'
+      type: CAValidityAcceptable
+    - lastTransitionTime: '2026-12-26T17:52:23Z'
+      message: every replica of kube-apiserver, kube-controller-manager and kube-scheduler is ready
+      observedGeneration: 2
+      reason: Ready
+      status: 'True'
+      type: APIServerReady
+    - lastTransitionTime: '2026-12-26T17:52:12Z'
+      message: Etcd dev-etcd has quorum, 1 of 1 members ready
+      observedGeneration: 2
+      reason: Ready
+      status: 'True'
+      type: DatastoreReady
+    - lastTransitionTime: '2026-12-26T17:54:51Z'
+      message: the copy at v1.38.0 listed 319 objects of 65 resources, 6s after its creation
+      observedGeneration: 2
+      reason: Passed
+      status: 'True'
+      type: Rehearsed
+    datastore:
+      classRef:
+        generation: 1
+        name: default
+        uid: f3997c3e-e9d4-4c8c-bffe-4e67355e461a
+      desiredReplicas: 1
+      readyReplicas: 1
+      updatedReplicas: 1
+    endpoint:
+      apiServer:
+        host: 172.18.0.9
+        port: 31931
+      inCluster:
+        host: 172.18.0.9
+        port: 31931
+      konnectivity:
+        host: 172.18.0.9
+        port: 31927
+    kubernetes:
+      version: v1.38.0
+    nodes:
+      outdatedKubelets: 0
+      ready: 0
+      total: 0
+    observedGeneration: 2
+    operatorRevision: v0.1.0-alpha.9+a9397ace2cedfbc3d4a7a41ff9605e87a1b6f09dcc61d1de1309da719d5be53e
+    rehearsal:
+      version: v1.38.0
+    serviceAccount:
+      issuers:
+      - url: https://kubernetes.default.svc.cluster.local
+    target:
+      datastoreClass:
+        generation: 1
+        uid: f3997c3e-e9d4-4c8c-bffe-4e67355e461a
+      operatorRevision: v0.1.0-alpha.9+a9397ace2cedfbc3d4a7a41ff9605e87a1b6f09dcc61d1de1309da719d5be53e
+      version: v1.38.0
+now: '2026-12-26T12:00:00Z'

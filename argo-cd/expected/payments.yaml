@@ -1,0 +1,27 @@
+health: failing
+page:
+  sentence: Could not be compared with Git
+  vitals:
+    - label: Sync
+      value: Unknown
+    - label: Health
+      value: Healthy
+    - label: Goes to
+      value: payments
+  findings:
+    - tone: danger
+      title: Could not be compared with Git
+      message: "Failed to load target state: failed to generate manifest for source 1 of 1: rpc error: code = Unknown desc = Manifest generation error (cached): payments: app path does not exist"
+      explains:
+        - ComparisonError
+  sections:
+    - title: Source
+      fields:
+        - label: Repository
+          value: https://github.com/argoproj/argocd-example-apps.git
+        - label: Path
+          value: payments
+        - label: Revision
+          value: HEAD
+        - label: Sync
+          value: By hand

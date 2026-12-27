@@ -1,0 +1,51 @@
+health: healthy
+page:
+  sentence: etcd for 4 control planes
+  sections:
+    - title: Used by
+      summary: "4"
+      table:
+        columns:
+          - Tenant control plane
+          - Namespace
+        rows:
+          - - link:
+                group: kamaji.clastix.io
+                kind: TenantControlPlane
+                namespace: tenants
+                name: billing
+              text: billing
+            - tenants
+          - - link:
+                group: kamaji.clastix.io
+                kind: TenantControlPlane
+                namespace: tenants
+                name: payments
+              text: payments
+            - tenants
+          - - link:
+                group: kamaji.clastix.io
+                kind: TenantControlPlane
+                namespace: tenants
+                name: reports
+              text: reports
+            - tenants
+          - - link:
+                group: kamaji.clastix.io
+                kind: TenantControlPlane
+                namespace: tenants
+                name: search
+              text: search
+            - tenants
+    - title: Endpoints
+      summary: "3"
+      fields:
+        - label: etcd
+          value:
+            code: kamaji-etcd-0.kamaji-etcd.kamaji-system.svc.cluster.local:2379
+        - label: etcd
+          value:
+            code: kamaji-etcd-1.kamaji-etcd.kamaji-system.svc.cluster.local:2379
+        - label: etcd
+          value:
+            code: kamaji-etcd-2.kamaji-etcd.kamaji-system.svc.cluster.local:2379

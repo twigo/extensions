@@ -1,0 +1,207 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
+title: Lodia
+version: 0.1.0
+twigo: ">=0.1"
+homepage: https://lodia.io
+summary: Whether each control plane is ready, what changes in it, and what holds it back.
+
+kinds:
+  - group: lodia.io
+    kind: ControlPlane
+    resource: controlplanes
+    versions: [v1alpha1]
+    place: { group: Lodia, title: Control planes }
+
+    # A list row has only the cells the server prints: Version, Ready, Reason.
+    # The reasons that wait are those of Lodia's reference of conditions.
+    health: >-
+      ${cells['Ready'] == 'True' ? 'healthy'
+        : cells['Reason'] == null || cells['Reason'] in ['Reconciling', 'LatestGenerationNotObserved', 'Provisioning', 'Restoring', 'Issuing', 'Binding', 'Applying', 'Deleting']
+          || cells['Reason'].startsWith('WaitingFor') ? 'pending'
+        : 'failing'}
+
+    # Progressing tells a state, and a held controller manager is the bad news while True.
+    conditions:
+      states: [Progressing]
+      badWhenTrue: [ControllerManagerHeld]
+
+    # Lists of the object's namespace that the expressions below read as lists.<name>.
+    reads:
+      backups: { group: lodia.io, version: v1alpha1, resource: backups }
+      requests: { group: lodia.io, version: v1alpha1, resource: kubeconfigrequests }
+
+    variables:
+      name: "${object.metadata.name}"
+      conditions: "${object.?status.conditions.orValue([])}"
+      ready: "${vars.conditions.exists(c, c.type == 'Ready' && c.status == 'True')}"
+      # Not ready and on its way: a reason that waits, or no working pod before the first start.
+      settling: >-
+        ${vars.conditions.exists(c, c.type == 'Ready' && c.status != 'True' && (
+          c.reason in ['Reconciling', 'LatestGenerationNotObserved', 'Provisioning', 'Restoring', 'Issuing', 'Binding', 'Applying', 'Deleting']
+          || c.reason.startsWith('WaitingFor')
+          || (c.reason == 'Unavailable' && vars.running == '')))}
+      wanted: "${object.spec.version}"
+      running: "${object.?status.kubernetes.version.orValue('')}"
+      change: "${vars.conditions.filter(c, c.type == 'Progressing' && c.reason != 'Idle')}"
+      upgrading: "${vars.change.exists(c, c.reason == 'Upgrading')}"
+      rehearsal: "${vars.conditions.filter(c, c.type == 'Rehearsed')}"
+      components: "${object.?status.components.orValue({})}"
+      datastore: "${object.?status.datastore.orValue({})}"
+      nodes: "${object.?status.nodes.orValue({})}"
+      endpoints: "${object.?status.endpoint.orValue({})}"
+      backups: "${lists.backups.filter(b, b.spec.controlPlaneRef.name == vars.name)}"
+      requests: "${lists.requests.filter(r, r.spec.controlPlaneRef.name == vars.name)}"
+
+    overview:
+      sentence: >-
+        ${vars.running == '' ? (vars.settling ? 'Starting Kubernetes ' + vars.wanted : 'Kubernetes ' + vars.wanted + ' has not started')
+          : vars.running != vars.wanted ? 'Runs ' + vars.running + (vars.upgrading ? ', upgrading to ' : ', asked for ') + vars.wanted
+          : vars.ready ? 'Runs Kubernetes ' + vars.running
+          : 'Kubernetes ' + vars.running + ' is not ready'}
+
+      vitals:
+        - label: Version
+          value: "${vars.running == '' ? vars.wanted : vars.running}"
+        - label: Nodes
+          value: "${vars.nodes.?ready.orValue(0)} of ${vars.nodes.?total.orValue(0)} ready"
+          note: "${vars.nodes.?outdatedKubelets.orValue(0) > 0 ? string(vars.nodes.outdatedKubelets) + ' outdated' : ''}"
+        - label: Certificates until
+          value: "${object.?status.certificatesNotAfter.orValue('').substring(0, 10)}"
+
+      findings:
+        # Ready takes its reason from the one of these that is wrong and lists the others,
+        # so this finding says them all.
+        - each: "${vars.conditions.filter(c, c.type == 'Ready' && c.status != 'True')}"
+          when: "${!vars.settling}"
+          tone: danger
+          title: "Not ready: ${item.reason}"
+          message: "${item.message}"
+          explains: [Ready, CertificatesReady, DatastoreReady, APIServerReady, AccessReady, RoutesReady, LoadBalancerReady, AddonsApplied, Reachable, ControllersLeading]
+        - each: "${vars.change.filter(c, c.reason in ['MaintenanceFailed', 'Unsupported', 'TimeZoneUnsupported'])}"
+          tone: warning
+          title: "A change does not go on: ${item.reason}"
+          message: "${item.message}"
+        - each: "${vars.conditions.filter(c, c.type == 'BackupReady' && c.status != 'True')}"
+          when: "${!(item.reason in ['SnapshotsPending', 'Rehearsing'] || item.reason.startsWith('WaitingFor'))}"
+          tone: warning
+          title: "etcd is not backed up: ${item.reason}"
+          message: "${item.message}"
+          explains: [BackupReady]
+        - each: "${vars.conditions.filter(c, c.type == 'ControllerManagerHeld' && c.status == 'True')}"
+          tone: warning
+          title: Lodia holds the controller manager
+          message: "${item.message}"
+          explains: [ControllerManagerHeld]
+        - when: "${object.?status.certificatesNotAfter.hasValue() && timestamp(object.status.certificatesNotAfter) - now < duration('720h')}"
+          tone: warning
+          title: The certificates end within 30 days
+
+      sections:
+        - when: "${size(vars.change) > 0}"
+          title: Change under way
+          summary: "${vars.change[0].reason}"
+          fields:
+            - label: Progress
+              value: "${vars.change[0].message}"
+            - each: "${vars.rehearsal}"
+              when: "${item.reason != 'Rehearsing'}"
+              label: Rehearsal
+              value: "${item.reason}: ${item.message}"
+
+        - when: "${size(vars.components) > 0}"
+          title: Components
+          summary: "Kubernetes ${vars.running == '' ? vars.wanted : vars.running}"
+          table:
+            columns: [Component, Version, Ready, Updated]
+            rows:
+              - cells:
+                  - { text: API server, link: { group: apps, kind: Deployment, namespace: "${object.metadata.namespace}", name: "${vars.name}-kube-apiserver" } }
+                  - "${vars.components.?apiServer.version.orValue('')}"
+                  - "${vars.components.?apiServer.readyReplicas.orValue(0)}/${vars.components.?apiServer.desiredReplicas.orValue(0)}"
+                  - "${vars.components.?apiServer.updatedReplicas.orValue(0)}"
+              - cells:
+                  - { text: Controller manager, link: { group: apps, kind: Deployment, namespace: "${object.metadata.namespace}", name: "${vars.name}-kube-controller-manager" } }
+                  - "${vars.components.?controllerManager.version.orValue('')}"
+                  - "${vars.components.?controllerManager.readyReplicas.orValue(0)}/${vars.components.?controllerManager.desiredReplicas.orValue(0)}"
+                  - "${vars.components.?controllerManager.updatedReplicas.orValue(0)}"
+              - cells:
+                  - { text: Scheduler, link: { group: apps, kind: Deployment, namespace: "${object.metadata.namespace}", name: "${vars.name}-kube-scheduler" } }
+                  - "${vars.components.?scheduler.version.orValue('')}"
+                  - "${vars.components.?scheduler.readyReplicas.orValue(0)}/${vars.components.?scheduler.desiredReplicas.orValue(0)}"
+                  - "${vars.components.?scheduler.updatedReplicas.orValue(0)}"
+              - cells:
+                  - { text: etcd, link: { group: apps, kind: StatefulSet, namespace: "${object.metadata.namespace}", name: "${vars.name}-etcd" } }
+                  - ""
+                  - "${vars.datastore.?readyReplicas.orValue(0)}/${vars.datastore.?desiredReplicas.orValue(0)}"
+                  - "${vars.datastore.?updatedReplicas.orValue(0)}"
+
+        - title: Endpoints
+          summary: "${vars.endpoints.?apiServer.host.orValue('none')}"
+          fields:
+            - each: "${['apiServer', 'inCluster', 'konnectivity'].filter(name, name in vars.endpoints)}"
+              label: "${{'apiServer': 'API server', 'inCluster': 'In the cluster', 'konnectivity': 'Konnectivity'}[item]}"
+              value: { code: "${vars.endpoints[item].host}:${vars.endpoints[item].port}" }
+
+        - title: Access
+          summary: "${size(vars.requests) == 1 ? '1 kubeconfig request' : string(size(vars.requests)) + ' kubeconfig requests'}"
+          table:
+            columns: [Request, User, Access, Ready, Expires]
+            rows: >-
+              ${vars.requests.map(r, [
+                {'text': r.metadata.name, 'link': {'group': 'lodia.io', 'kind': 'KubeconfigRequest', 'namespace': r.metadata.namespace, 'name': r.metadata.name}},
+                r.spec.username,
+                r.spec.access,
+                r.?status.conditions.orValue([]).exists(c, c.type == 'Ready' && c.status == 'True') ? 'Issued' : 'Waiting',
+                {'time': r.?status.expirationTime.orValue('')}
+              ])}
+
+        - title: Backups
+          summary: "${size(vars.backups) == 1 ? '1 backup' : string(size(vars.backups)) + ' backups'}"
+          table:
+            columns: [Backup, State, Kubernetes, Taken]
+            rows: >-
+              ${vars.backups.map(b, [
+                {'text': b.metadata.name, 'link': {'group': 'lodia.io', 'kind': 'Backup', 'namespace': b.metadata.namespace, 'name': b.metadata.name}},
+                b.?status.conditions.orValue([]).filter(c, c.type == 'Ready').map(c, {
+                  'text': c.reason,
+                  'tone': c.status == 'True' ? 'success'
+                    : c.reason in ['WaitingForAPIServer', 'Snapshotting', 'Copying', 'Rehearsing'] ? 'neutral'
+                    : 'warning'
+                })[?0].orValue({'text': 'Unknown', 'tone': 'neutral'}),
+                b.?status.kubernetesVersion.orValue(''),
+                {'time': b.metadata.creationTimestamp}
+              ])}
+
+  - group: lodia.io
+    kind: Backup
+    resource: backups
+    versions: [v1alpha1]
+    place: { group: Lodia, title: Backups }
+    health: >-
+      ${cells['Ready'] == 'True' ? 'finished'
+        : cells['Reason'] == null || cells['Reason'] in ['Reconciling', 'WaitingForAPIServer', 'Snapshotting', 'Copying', 'Rehearsing'] ? 'pending'
+        : 'failing'}
+
+  - group: lodia.io
+    kind: KubeconfigRequest
+    resource: kubeconfigrequests
+    versions: [v1alpha1]
+    place: { group: Lodia, title: Kubeconfig requests }
+    health: "${cells['Ready'] == 'True' ? 'healthy' : 'pending'}"
+
+  - group: lodia.io
+    kind: CredentialRotation
+    resource: credentialrotations
+    versions: [v1alpha1]
+    place: { group: Lodia, title: Credential rotations }
+    # Preparing, Prepared and Completing are its stages, and Paused is a person's.
+    health: >-
+      ${cells['Ready'] == 'True' ? 'finished'
+        : cells['Reason'] == null || cells['Reason'] in ['Reconciling', 'Preparing', 'Prepared', 'Completing', 'Paused'] || cells['Reason'].startsWith('WaitingFor') ? 'pending'
+        : 'failing'}
+
+  - group: lodia.io
+    kind: DatastoreClass
+    resource: datastoreclasses
+    versions: [v1alpha1]
+    place: { group: Lodia, title: Datastore classes }

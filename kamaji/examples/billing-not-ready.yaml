@@ -1,0 +1,205 @@
+object:
+  apiVersion: kamaji.clastix.io/v1alpha1
+  kind: TenantControlPlane
+  metadata:
+    creationTimestamp: '2026-12-27T03:49:07Z'
+    finalizers:
+    - finalizer.kamaji.clastix.io
+    generation: 4
+    name: billing
+    namespace: tenants
+    resourceVersion: '95538'
+    uid: fb759107-cd08-467b-917d-df87e43dfe90
+  spec:
+    addons:
+      coreDNS: {}
+      kubeProxy: {}
+    controlPlane:
+      deployment:
+        additionalMetadata: {}
+        nodeSelector:
+          pool: tenants
+        podAdditionalMetadata: {}
+        registrySettings:
+          apiServerImage: kube-apiserver
+          controllerManagerImage: kube-controller-manager
+          registry: registry.k8s.io
+          schedulerImage: kube-scheduler
+        replicas: 1
+        serviceAccountName: default
+        strategy:
+          type: Recreate
+      service:
+        additionalMetadata: {}
+        serviceType: NodePort
+    dataStore: default
+    kubernetes:
+      admissionControllers:
+      - CertificateApproval
+      - CertificateSigning
+      - CertificateSubjectRestriction
+      - DefaultIngressClass
+      - DefaultStorageClass
+      - DefaultTolerationSeconds
+      - LimitRanger
+      - MutatingAdmissionWebhook
+      - NamespaceLifecycle
+      - PersistentVolumeClaimResize
+      - Priority
+      - ResourceQuota
+      - RuntimeClass
+      - ServiceAccount
+      - StorageObjectInUseProtection
+      - TaintNodesByCondition
+      - ValidatingAdmissionWebhook
+      kubelet:
+        cgroupfs: systemd
+        preferredAddressTypes:
+        - InternalIP
+        - ExternalIP
+        - Hostname
+      version: v1.36.3
+    networkProfile:
+      address: 172.18.0.2
+      clusterDomain: cluster.local
+      dnsServiceIPs:
+      - 10.96.0.10
+      podCidr: 10.244.0.0/16
+      podCidrs:
+      - 10.244.0.0/16
+      port: 31444
+      serviceCidr: 10.96.0.0/16
+      serviceCidrs:
+      - 10.96.0.0/16
+    writePermissions: {}
+  status:
+    addons:
+      coreDNS:
+        enabled: true
+        lastUpdate: '2026-12-27T03:49:57Z'
+      konnectivity:
+        agent: {}
+        certificate: {}
+        clusterrolebinding: {}
+        configMap: {}
+        enabled: false
+        kubeconfig: {}
+        sa: {}
+        service:
+          loadBalancer: {}
+          name: ''
+          namespace: ''
+          port: 0
+      kubeProxy:
+        enabled: true
+        lastUpdate: '2026-12-27T03:49:57Z'
+    certificates:
+      apiServer:
+        checksum: dac3935094fb539a1fea6847c8e26f1e
+        lastUpdate: '2026-12-27T03:49:11Z'
+        secretName: billing-api-server-certificate
+      apiServerKubeletClient:
+        checksum: a331ac8e81c103522a833ce42c2a310b
+        lastUpdate: '2026-12-27T03:49:11Z'
+        secretName: billing-api-server-kubelet-client-certificate
+      ca:
+        checksum: 0e61ba8eb8b23eede19844e4717863f0
+        lastUpdate: '2026-12-27T03:49:10Z'
+        secretName: billing-ca
+      frontProxyCA:
+        checksum: 83a42b4d8a722574d63210e9680234fa
+        lastUpdate: '2026-12-27T03:49:11Z'
+        secretName: billing-front-proxy-ca-certificate
+      frontProxyClient:
+        checksum: 93107dc0a5d5fab47a04432b931deb1f
+        lastUpdate: '2026-12-27T03:49:12Z'
+        secretName: billing-front-proxy-client-certificate
+      sa:
+        checksum: b7af35d129c029a148d9483cbc991d28
+        lastUpdate: '2026-12-27T03:49:11Z'
+        secretName: billing-sa-certificate
+    conditions:
+    - lastTransitionTime: '2026-12-27T03:51:47Z'
+      message: the Tenant Control Plane is in NotReady status
+      observedGeneration: 4
+      reason: NotReady
+      status: 'False'
+      type: Ready
+    controlPlaneEndpoint: 172.18.0.2:31444
+    kubeadmPhase:
+      bootstrapToken:
+        checksum: dbdb889810fb17d9bfc5708a216f85a0
+        lastUpdate: '2026-12-27T03:50:56Z'
+    kubeadmconfig:
+      checksum: a70975f0349dd52e8daeb4420f81ef23
+      configmapName: billing-kubeadmconfig
+      lastUpdate: '2026-12-27T03:50:42Z'
+    kubeconfig:
+      admin:
+        checksum: d22a4f542c7f67cbc636dd0e14cc248d
+        lastUpdate: '2026-12-27T03:49:13Z'
+        secretName: billing-admin-kubeconfig
+      controllerManager:
+        checksum: 96221b7bd5a37bb2ed9b3fe1066612df
+        lastUpdate: '2026-12-27T03:49:13Z'
+        secretName: billing-controller-manager-kubeconfig
+      scheduler:
+        checksum: f08e54f808116b0cd3d383e38c287adb
+        lastUpdate: '2026-12-27T03:49:13Z'
+        secretName: billing-scheduler-kubeconfig
+    kubernetesResources:
+      deployment:
+        conditions:
+        - lastTransitionTime: '2026-12-27T03:51:47Z'
+          lastUpdateTime: '2026-12-27T03:51:47Z'
+          message: Deployment does not have minimum availability.
+          reason: MinimumReplicasUnavailable
+          status: 'False'
+          type: Available
+        - lastTransitionTime: '2026-12-27T03:49:14Z'
+          lastUpdateTime: '2026-12-27T03:51:57Z'
+          message: ReplicaSet "billing-57555cccb" is progressing.
+          reason: ReplicaSetUpdated
+          status: 'True'
+          type: Progressing
+        lastUpdate: '2026-12-27T03:51:57Z'
+        name: billing
+        namespace: tenants
+        observedGeneration: 3
+        replicas: 1
+        selector: kamaji.clastix.io/name=billing
+        terminatingReplicas: 0
+        unavailableReplicas: 1
+        updatedReplicas: 1
+      service:
+        loadBalancer: {}
+        name: billing
+        namespace: tenants
+        port: 31444
+      version:
+        status: NotReady
+        version: v1.36.3
+    observedGeneration: 4
+    storage:
+      certificate:
+        checksum: 3f6d3dbd343650409e672f2d6ce3cbdc
+        lastUpdate: '2026-12-27T03:49:14Z'
+        secretName: billing-datastore-certificate
+      config:
+        checksum: 612359cdee0af2f6ae1b3faa74bd068f
+        secretName: billing-datastore-config
+      dataStoreName: default
+      driver: etcd
+      setup:
+        checksum: 612359cdee0af2f6ae1b3faa74bd068f
+        lastUpdate: '2026-12-27T03:49:13Z'
+        schema: fb759107-cd08-467b-917d-df87e43dfe90
+        user: fb759107-cd08-467b-917d-df87e43dfe90
+cells:
+  Name: billing
+  Version: v1.36.3
+  Installed Version: v1.36.3
+  Status: NotReady
+  Control-Plane endpoint: 172.18.0.2:31444
+  Kubeconfig: billing-admin-kubeconfig
+  Datastore: default

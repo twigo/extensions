@@ -1,0 +1,42 @@
+---
+cells:
+  Sync Status: Unknown
+  Health Status: Healthy
+object:
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: payments
+    namespace: argocd
+  spec:
+    destination:
+      namespace: payments
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      path: payments
+      repoURL: https://github.com/argoproj/argocd-example-apps.git
+      targetRevision: HEAD
+  status:
+    conditions:
+    - lastTransitionTime: '2026-12-26T19:00:15Z'
+      message: 'Failed to load target state: failed to generate manifest for source 1 of 1: rpc error: code = Unknown desc = Manifest generation error (cached): payments: app path does not exist'
+      type: ComparisonError
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: '2026-12-26T18:54:11Z'
+      status: Healthy
+    reconciledAt: '2026-12-26T19:20:57Z'
+    resourceHealthSource: appTree
+    sync:
+      comparedTo:
+        destination:
+          namespace: payments
+          server: https://kubernetes.default.svc
+        source:
+          path: payments
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+      revision: HEAD
+      status: Unknown
+now: '2026-12-26T12:00:00Z'

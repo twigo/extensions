@@ -1,0 +1,57 @@
+health: finished
+page:
+  sentence: Sleeps with no replicas
+  vitals:
+    - label: Version
+      value: v1.36.3
+    - label: Replicas
+      value: 0 of 0 ready
+    - label: Datastore
+      value:
+        link:
+          group: kamaji.clastix.io
+          kind: DataStore
+          namespace: tenants
+          name: default
+        text: default
+  sections:
+    - title: Control plane
+      fields:
+        - label: Deployment
+          value:
+            link:
+              group: apps
+              kind: Deployment
+              namespace: tenants
+              name: reports
+            text: reports
+        - label: Service
+          value:
+            link:
+              group: ""
+              kind: Service
+              namespace: tenants
+              name: reports
+            text: reports
+        - label: Endpoint
+          value:
+            code: 172.18.0.2:31446
+    - title: Addons
+      table:
+        columns:
+          - Addon
+          - State
+          - Updated
+        rows:
+          - - CoreDNS
+            - text: "Off"
+              tone: neutral
+            - ""
+          - - kube-proxy
+            - text: "Off"
+              tone: neutral
+            - ""
+          - - Konnectivity
+            - text: "Off"
+              tone: neutral
+            - ""
