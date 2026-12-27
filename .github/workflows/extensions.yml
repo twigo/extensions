@@ -31,10 +31,11 @@ jobs:
           git checkout "$TWIGO"
           rustup toolchain install
           cargo install --locked --path crates/twigo-extension
-      - name: Check the extensions and write their index
+      - name: Check the extensions against the published ones and write their index
         run: |
+          curl -fsS https://twigo.github.io/extensions/index.json -o "$RUNNER_TEMP/published.json"
           mkdir "$RUNNER_TEMP/site"
-          twigo-extension index . > "$RUNNER_TEMP/site/index.json"
+          twigo-extension index . --after "$RUNNER_TEMP/published.json" > "$RUNNER_TEMP/site/index.json"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         if: github.ref == 'refs/heads/main'
         with:
