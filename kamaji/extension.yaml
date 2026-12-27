@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
+title: Kamaji
+version: 0.1.0
+twigo: ">=0.1"
+homepage: https://kamaji.clastix.io
+summary: Whether each tenant control plane serves, which Kubernetes it runs, and why one does not start.
+
+kinds:
+  - group: kamaji.clastix.io
+    kind: TenantControlPlane
+    resource: tenantcontrolplanes
+    versions: [v1alpha1]
+    place: { group: Kamaji, title: Tenant control planes }
+
+    # One that has never run is NotReady from its first second, so it waits rather than fails.
+    health: >-
+      ${cells['Status'] in ['Ready', 'WriteLimited'] ? 'healthy'
+        : cells['Status'] == 'Sleeping' ? 'finished'
+        : cells['Status'] in ['NotReady', 'Unknown'] && cells['Installed Version'] != null ? 'failing'
+        : 'pending'}
+
+    # Ready repeats the status below, and is False while it upgrades or sleeps too.
+    conditions:
+      states: [Ready]
+
+    variables:
+      wanted: "${object.spec.kubernetes.version}"
+      installed: "${object.?status.kubernetesResources.version.version.orValue('')}"
+      state: "${object.?status.kubernetesResources.version.status.orValue('Provisioning')}"
+      deployment: "${object.?status.kubernetesResources.deployment.orValue({})}"
+      replicas: "${object.spec.controlPlane.?deployment.replicas.orValue(2)}"
+      addons: "${object.?status.addons.orValue({})}"
+      blocked: >-
+        ${[['blockCreation', 'creating'], ['blockUpdate', 'updating'], ['blockDeletion', 'deleting']]
+          .filter(p, object.spec.?writePermissions[?p[0]].orValue(false)).map(p, p[1])}
+
+    overview:
+      sentence: >-
+        ${vars.state == 'Sleeping' ? 'Sleeps with no replicas'
+          : vars.installed == '' ? 'Starting Kubernetes ' + vars.wanted
+          : vars.state == 'NotReady' ? 'Kubernetes ' + vars.installed + ' is not ready'
+          : vars.state == 'Upgrading' ? 'Runs ' + vars.installed + ', upgrading to ' + vars.wanted
+          : vars.state == 'Migrating' ? 'Moves to another datastore'
+          : vars.state == 'CertificateAuthorityRotating' ? 'Rotates its certificate authority'
+          : 'Runs Kubernetes ' + vars.installed}
+
+      vitals:
+        - label: Version
+          value: "${vars.installed == '' ? vars.wanted : vars.installed}"
+        - label: Replicas
+          value: "${vars.deployment.?readyReplicas.orValue(0)} of ${vars.replicas} ready"
+        - label: Datastore
+          value: "${object.?status.storage.dataStoreName.hasValue() ? {'link': {'group': 'kamaji.clastix.io', 'kind': 'DataStore', 'name': object.status.storage.dataStoreName}} : 'not chosen yet'}"
+
+      findings:
+        - when: "${vars.state == 'NotReady' && vars.installed != ''}"
+          tone: danger
+          title: No replica of the control plane is ready
+        - each: "${vars.deployment.?conditions.orValue([]).filter(c, c.type == 'Progressing' && c.status == 'False')}"
+          tone: danger
+          title: "The control plane does not start: ${item.reason}"
+          message: "${item.message}"
+        - when: "${size(vars.blocked) > 0}"
+          tone: warning
+          title: "The tenant's API server refuses ${vars.blocked.join(' and ')} objects"
+
+      sections:
+        - title: Control plane
+          fields:
+            - when: "${'name' in vars.deployment}"
+              label: Deployment
+              value: { link: { group: apps, kind: Deployment, name: "${vars.deployment.name}" } }
+            - when: "${object.?status.kubernetesResources.service.name.hasValue()}"
+              label: Service
+              value: { link: { group: "", kind: Service, name: "${object.status.kubernetesResources.service.name}" } }
+            - when: "${object.?status.controlPlaneEndpoint.hasValue()}"
+              label: Endpoint
+              value: { code: "${object.status.controlPlaneEndpoint}" }
+
+        - title: Addons
+          summary: "${[['coreDNS', 'CoreDNS'], ['kubeProxy', 'kube-proxy'], ['konnectivity', 'Konnectivity']].filter(a, vars.addons[?a[0]].enabled.orValue(false)).map(a, a[1]).join(', ')}"
+          table:
+            columns: [Addon, State, Updated]
+            rows:
+              - each: "${[['coreDNS', 'CoreDNS'], ['kubeProxy', 'kube-proxy'], ['konnectivity', 'Konnectivity']]}"
+                cells:
+                  - "${item[1]}"
+                  - "${vars.addons[?item[0]].enabled.orValue(false) ? {'text': 'On', 'tone': 'success'} : {'text': 'Off', 'tone': 'neutral'}}"
+                  - { time: "${vars.addons[?item[0]].lastUpdate.orValue('')}" }
+
+  - group: kamaji.clastix.io
+    kind: DataStore
+    resource: datastores
+    versions: [v1alpha1]
+    place: { group: Kamaji, title: Datastores }
+    health: "${cells['Ready'] == true ? 'healthy' : 'failing'}"
+    overview:
+      sentence: "${object.spec.driver} for ${size(object.?status.usedBy.orValue([])) == 1 ? '1 control plane' : string(size(object.?status.usedBy.orValue([]))) + ' control planes'}"
+      findings:
+        - when: "${object.?status.ready.orValue(true) == false}"
+          tone: danger
+          title: Kamaji does not use this datastore yet
+      sections:
+        - title: Used by
+          summary: "${string(size(object.?status.usedBy.orValue([])))}"
+          table:
+            columns: [Tenant control plane, Namespace]
+            rows:
+              - each: "${object.?status.usedBy.orValue([]).map(u, u.split('/'))}"
+                cells:
+                  - { link: { group: kamaji.clastix.io, kind: TenantControlPlane, namespace: "${item[0]}", name: "${item[1]}" } }
+                  - "${item[0]}"
+        - title: Endpoints
+          summary: "${string(size(object.spec.endpoints))}"
+          fields:
+            - each: "${object.spec.endpoints}"
+              label: "${object.spec.driver}"
+              value: { code: "${item}" }
+
+  - group: kamaji.clastix.io
+    kind: KubeconfigGenerator
+    resource: kubeconfiggenerators
+    versions: [v1alpha1]
+    place: { group: Kamaji, title: Kubeconfig generators }

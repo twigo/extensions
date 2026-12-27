@@ -1,0 +1,54 @@
+---
+cells:
+  Sync Status: OutOfSync
+  Health Status: Missing
+object:
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: helm-guestbook
+    namespace: argocd
+  spec:
+    destination:
+      namespace: helm-guestbook
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      path: helm-guestbook
+      repoURL: https://github.com/argoproj/argocd-example-apps.git
+      targetRevision: HEAD
+    syncPolicy:
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: '2026-12-26T18:54:11Z'
+      status: Missing
+    reconciledAt: '2026-12-26T19:20:49Z'
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: helm-guestbook
+      namespace: helm-guestbook
+      status: OutOfSync
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: helm-guestbook
+      namespace: helm-guestbook
+      status: OutOfSync
+      version: v1
+    sourceType: Helm
+    sync:
+      comparedTo:
+        destination:
+          namespace: helm-guestbook
+          server: https://kubernetes.default.svc
+        source:
+          path: helm-guestbook
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      status: OutOfSync
+now: '2026-12-26T12:00:00Z'

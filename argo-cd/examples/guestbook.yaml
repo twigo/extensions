@@ -1,0 +1,125 @@
+---
+cells:
+  Sync Status: Synced
+  Health Status: Healthy
+object:
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    name: guestbook
+    namespace: argocd
+  spec:
+    destination:
+      namespace: guestbook
+      server: https://kubernetes.default.svc
+    project: default
+    source:
+      path: guestbook
+      repoURL: https://github.com/argoproj/argocd-example-apps.git
+      targetRevision: HEAD
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: '2026-12-26T18:54:39Z'
+      status: Healthy
+    history:
+    - deployStartedAt: '2026-12-26T18:54:11Z'
+      deployedAt: '2026-12-26T18:54:11Z'
+      id: 0
+      initiatedBy:
+        automated: true
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      source:
+        path: guestbook
+        repoURL: https://github.com/argoproj/argocd-example-apps.git
+        targetRevision: HEAD
+    operationState:
+      finishedAt: '2026-12-26T18:54:12Z'
+      message: successfully synced (all tasks run)
+      operation:
+        initiatedBy:
+          automated: true
+        retry:
+          limit: 5
+        sync:
+          autoHealAttemptsCount: 1
+          prune: true
+          resources:
+          - group: apps
+            kind: Deployment
+            name: guestbook-ui
+          - kind: Service
+            name: guestbook-ui
+          revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+          source:
+            path: guestbook
+            repoURL: https://github.com/argoproj/argocd-example-apps.git
+            targetRevision: HEAD
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: '2026-12-26T18:54:11Z'
+      syncResult:
+        resources:
+        - group: ''
+          hookPhase: Running
+          kind: Service
+          message: service/guestbook-ui unchanged
+          name: guestbook-ui
+          namespace: guestbook
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Running
+          images:
+          - gcr.io/google-samples/gb-frontend:v5
+          kind: Deployment
+          message: deployment.apps/guestbook-ui unchanged
+          name: guestbook-ui
+          namespace: guestbook
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+        source:
+          path: guestbook
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+    reconciledAt: '2026-12-26T19:22:08Z'
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: guestbook-ui
+      namespace: guestbook
+      status: Synced
+      version: v1
+    - group: apps
+      kind: Deployment
+      name: guestbook-ui
+      namespace: guestbook
+      status: Synced
+      version: v1
+    sourceHydrator: {}
+    sourceType: Directory
+    summary:
+      images:
+      - gcr.io/google-samples/gb-frontend:v5
+    sync:
+      comparedTo:
+        destination:
+          namespace: guestbook
+          server: https://kubernetes.default.svc
+        source:
+          path: guestbook
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      status: Synced
+now: '2026-12-26T12:00:00Z'

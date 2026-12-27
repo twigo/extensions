@@ -1,0 +1,57 @@
+name: Extensions
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The commit of Twigo whose checker reads the extensions and writes their index.
+  TWIGO: 334d27f79a47e3bf3752ad2a54f67113511d43dc
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        id: checker
+        with:
+          path: ~/.cargo/bin/twigo-extension
+          key: twigo-extension-${{ runner.os }}-${{ env.TWIGO }}
+      - name: Build the checker
+        if: steps.checker.outputs.cache-hit != 'true'
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/twigo/twigo "$RUNNER_TEMP/twigo"
+          cd "$RUNNER_TEMP/twigo"
+          git checkout "$TWIGO"
+          rustup toolchain install
+          cargo install --locked --path crates/twigo-extension
+      - name: Check the extensions and write their index
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          twigo-extension index . > "$RUNNER_TEMP/site/index.json"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    concurrency: pages
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        id: site

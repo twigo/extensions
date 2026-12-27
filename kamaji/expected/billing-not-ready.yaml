@@ -1,0 +1,61 @@
+health: failing
+page:
+  sentence: Kubernetes v1.36.3 is not ready
+  vitals:
+    - label: Version
+      value: v1.36.3
+    - label: Replicas
+      value: 0 of 1 ready
+    - label: Datastore
+      value:
+        link:
+          group: kamaji.clastix.io
+          kind: DataStore
+          namespace: tenants
+          name: default
+        text: default
+  findings:
+    - tone: danger
+      title: No replica of the control plane is ready
+  sections:
+    - title: Control plane
+      fields:
+        - label: Deployment
+          value:
+            link:
+              group: apps
+              kind: Deployment
+              namespace: tenants
+              name: billing
+            text: billing
+        - label: Service
+          value:
+            link:
+              group: ""
+              kind: Service
+              namespace: tenants
+              name: billing
+            text: billing
+        - label: Endpoint
+          value:
+            code: 172.18.0.2:31444
+    - title: Addons
+      summary: CoreDNS, kube-proxy
+      table:
+        columns:
+          - Addon
+          - State
+          - Updated
+        rows:
+          - - CoreDNS
+            - text: "On"
+              tone: success
+            - time: "2026-12-27T03:49:57Z"
+          - - kube-proxy
+            - text: "On"
+              tone: success
+            - time: "2026-12-27T03:49:57Z"
+          - - Konnectivity
+            - text: "Off"
+              tone: neutral
+            - ""

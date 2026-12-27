@@ -1,0 +1,91 @@
+health: healthy
+page:
+  sentence: Runs Kubernetes v1.38.0
+  vitals:
+    - label: Version
+      value: v1.38.0
+    - label: Nodes
+      value: 0 of 0 ready
+    - label: Certificates until
+      value: "2027-12-26"
+  findings:
+    - tone: warning
+      title: "etcd is not backed up: NoBackupStore"
+      message: Etcd staging-etcd has no backup store
+      explains:
+        - BackupReady
+  sections:
+    - title: Components
+      summary: Kubernetes v1.38.0
+      table:
+        columns:
+          - Component
+          - Version
+          - Ready
+          - Updated
+        rows:
+          - - link:
+                group: apps
+                kind: Deployment
+                namespace: team-a
+                name: staging-kube-apiserver
+              text: API server
+            - v1.38.0
+            - 1/1
+            - "1"
+          - - link:
+                group: apps
+                kind: Deployment
+                namespace: team-a
+                name: staging-kube-controller-manager
+              text: Controller manager
+            - v1.38.0
+            - 1/1
+            - "1"
+          - - link:
+                group: apps
+                kind: Deployment
+                namespace: team-a
+                name: staging-kube-scheduler
+              text: Scheduler
+            - v1.38.0
+            - 1/1
+            - "1"
+          - - link:
+                group: apps
+                kind: StatefulSet
+                namespace: team-a
+                name: staging-etcd
+              text: etcd
+            - ""
+            - 1/1
+            - "1"
+    - title: Endpoints
+      summary: "172.18.0.9"
+      fields:
+        - label: API server
+          value:
+            code: 172.18.0.9:30735
+        - label: In the cluster
+          value:
+            code: 172.18.0.9:30735
+        - label: Konnectivity
+          value:
+            code: 172.18.0.9:32119
+    - title: Access
+      summary: 0 kubeconfig requests
+      table:
+        columns:
+          - Request
+          - User
+          - Access
+          - Ready
+          - Expires
+    - title: Backups
+      summary: 0 backups
+      table:
+        columns:
+          - Backup
+          - State
+          - Kubernetes
+          - Taken

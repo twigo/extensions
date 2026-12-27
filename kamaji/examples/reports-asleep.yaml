@@ -1,0 +1,199 @@
+object:
+  apiVersion: kamaji.clastix.io/v1alpha1
+  kind: TenantControlPlane
+  metadata:
+    creationTimestamp: '2026-12-27T03:49:07Z'
+    finalizers:
+    - finalizer.kamaji.clastix.io
+    generation: 2
+    name: reports
+    namespace: tenants
+    resourceVersion: '94723'
+    uid: '0987d5a9-9d67-4442-be11-735a99c3437d'
+  spec:
+    addons:
+      coreDNS: {}
+      kubeProxy: {}
+    controlPlane:
+      deployment:
+        additionalMetadata: {}
+        podAdditionalMetadata: {}
+        registrySettings:
+          apiServerImage: kube-apiserver
+          controllerManagerImage: kube-controller-manager
+          registry: registry.k8s.io
+          schedulerImage: kube-scheduler
+        replicas: 0
+        serviceAccountName: default
+        strategy:
+          rollingUpdate:
+            maxSurge: 100%
+            maxUnavailable: 0
+          type: RollingUpdate
+      service:
+        additionalMetadata: {}
+        serviceType: NodePort
+    dataStore: default
+    kubernetes:
+      admissionControllers:
+      - CertificateApproval
+      - CertificateSigning
+      - CertificateSubjectRestriction
+      - DefaultIngressClass
+      - DefaultStorageClass
+      - DefaultTolerationSeconds
+      - LimitRanger
+      - MutatingAdmissionWebhook
+      - NamespaceLifecycle
+      - PersistentVolumeClaimResize
+      - Priority
+      - ResourceQuota
+      - RuntimeClass
+      - ServiceAccount
+      - StorageObjectInUseProtection
+      - TaintNodesByCondition
+      - ValidatingAdmissionWebhook
+      kubelet:
+        cgroupfs: systemd
+        preferredAddressTypes:
+        - InternalIP
+        - ExternalIP
+        - Hostname
+      version: v1.36.3
+    networkProfile:
+      address: 172.18.0.2
+      clusterDomain: cluster.local
+      dnsServiceIPs:
+      - 10.96.0.10
+      podCidr: 10.244.0.0/16
+      podCidrs:
+      - 10.244.0.0/16
+      port: 31446
+      serviceCidr: 10.96.0.0/16
+      serviceCidrs:
+      - 10.96.0.0/16
+    writePermissions: {}
+  status:
+    addons:
+      coreDNS:
+        enabled: false
+      konnectivity:
+        agent: {}
+        certificate: {}
+        clusterrolebinding: {}
+        configMap: {}
+        enabled: false
+        kubeconfig: {}
+        sa: {}
+        service:
+          loadBalancer: {}
+          name: ''
+          namespace: ''
+          port: 0
+      kubeProxy:
+        enabled: false
+    certificates:
+      apiServer:
+        checksum: bdb9205e3178eb2613f9a842601ed76c
+        lastUpdate: '2026-12-27T03:49:18Z'
+        secretName: reports-api-server-certificate
+      apiServerKubeletClient:
+        checksum: 1968516896865836b2722d84753bd892
+        lastUpdate: '2026-12-27T03:49:18Z'
+        secretName: reports-api-server-kubelet-client-certificate
+      ca:
+        checksum: c44eb807b5233fca8df6b7152cd9d0c7
+        lastUpdate: '2026-12-27T03:49:17Z'
+        secretName: reports-ca
+      frontProxyCA:
+        checksum: aa860cfb6c9bd6b39d2fe9ed89c5b1c3
+        lastUpdate: '2026-12-27T03:49:18Z'
+        secretName: reports-front-proxy-ca-certificate
+      frontProxyClient:
+        checksum: 0e05a2189fcd8ad93dde6a2e1fd5fd0d
+        lastUpdate: '2026-12-27T03:49:19Z'
+        secretName: reports-front-proxy-client-certificate
+      sa:
+        checksum: 0d49b381941d2175efff1e12e996f13d
+        lastUpdate: '2026-12-27T03:49:18Z'
+        secretName: reports-sa-certificate
+    conditions:
+    - lastTransitionTime: '2026-12-27T03:49:17Z'
+      message: the Tenant Control Plane is in Sleeping status
+      observedGeneration: 2
+      reason: Sleeping
+      status: 'False'
+      type: Ready
+    controlPlaneEndpoint: 172.18.0.2:31446
+    kubeadmPhase:
+      bootstrapToken: {}
+    kubeadmconfig:
+      checksum: 574b69511d3f3d5c842cb79735ecd218
+      configmapName: reports-kubeadmconfig
+      lastUpdate: '2026-12-27T03:49:17Z'
+    kubeconfig:
+      admin:
+        checksum: 4466d991a1abef9da11b6e1e4786988c
+        lastUpdate: '2026-12-27T03:49:19Z'
+        secretName: reports-admin-kubeconfig
+      controllerManager:
+        checksum: 0b258ee7c0a5f9fa079cb01ddd3d1b26
+        lastUpdate: '2026-12-27T03:49:20Z'
+        secretName: reports-controller-manager-kubeconfig
+      scheduler:
+        checksum: ed85428062d77b987b1ba13172e90aa5
+        lastUpdate: '2026-12-27T03:49:20Z'
+        secretName: reports-scheduler-kubeconfig
+    kubernetesResources:
+      deployment:
+        conditions:
+        - lastTransitionTime: '2026-12-27T03:49:20Z'
+          lastUpdateTime: '2026-12-27T03:49:20Z'
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: 'True'
+          type: Available
+        - lastTransitionTime: '2026-12-27T03:49:20Z'
+          lastUpdateTime: '2026-12-27T03:49:20Z'
+          message: ReplicaSet "reports-5984c8f799" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: 'True'
+          type: Progressing
+        lastUpdate: '2026-12-27T03:49:20Z'
+        name: reports
+        namespace: tenants
+        observedGeneration: 1
+        selector: kamaji.clastix.io/name=reports
+        terminatingReplicas: 0
+      service:
+        loadBalancer: {}
+        name: reports
+        namespace: tenants
+        port: 31446
+      version:
+        status: Sleeping
+        version: v1.36.3
+    observedGeneration: 2
+    storage:
+      certificate:
+        checksum: cdd6895b0ec878a4bdc8c37f1107bad5
+        lastUpdate: '2026-12-27T03:49:20Z'
+        secretName: reports-datastore-certificate
+      config:
+        checksum: e42e14429133a04c1ec4e08cd5d787a7
+        secretName: reports-datastore-config
+      dataStoreName: default
+      driver: etcd
+      setup:
+        checksum: e42e14429133a04c1ec4e08cd5d787a7
+        lastUpdate: '2026-12-27T03:49:20Z'
+        schema: '0987d5a9-9d67-4442-be11-735a99c3437d'
+        user: '0987d5a9-9d67-4442-be11-735a99c3437d'
+cells:
+  Name: reports
+  Version: v1.36.3
+  Installed Version: v1.36.3
+  Status: Sleeping
+  Control-Plane endpoint: 172.18.0.2:31446
+  Kubeconfig: reports-admin-kubeconfig
+  Datastore: default

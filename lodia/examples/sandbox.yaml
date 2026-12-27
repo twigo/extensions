@@ -1,0 +1,118 @@
+---
+cells:
+  Version: v1.38.0
+  Ready: 'False'
+  Reason: DatastoreClassNotFound
+object:
+  apiVersion: lodia.io/v1alpha1
+  kind: ControlPlane
+  metadata:
+    name: sandbox
+    namespace: team-b
+  spec:
+    datastoreClassName: fast-ssd
+    endpoint:
+      nodePort: {}
+    networking:
+      clusterDomain: cluster.local
+      podCIDRs:
+      - 10.244.0.0/16
+      serviceCIDRs:
+      - 10.96.0.0/16
+    version: v1.38.0
+  status:
+    certificatesNotAfter: '2027-12-26T17:29:49Z'
+    conditions:
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: APIServerReady is not True for this generation
+      observedGeneration: 1
+      reason: WaitingForAPIServer
+      status: 'False'
+      type: AccessReady
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: AccessReady is not True for this generation
+      observedGeneration: 1
+      reason: WaitingForAccess
+      status: 'False'
+      type: AddonsApplied
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: AccessReady is not True for this generation
+      observedGeneration: 1
+      reason: WaitingForAccess
+      status: 'False'
+      type: AddonsAvailable
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: 'internal: https://sandbox-kube-apiserver.team-b.svc:443/readyz did not answer: connection refused; api: https://172.18.0.9:30530/readyz did not answer: connection refused; konnectivity: 172.18.0.9:32605 did not complete a TLS handshake: connection refused'
+      observedGeneration: 1
+      reason: InternalProbeFailed
+      status: 'False'
+      type: Reachable
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: AccessReady is not True
+      observedGeneration: 1
+      reason: WaitingForAccess
+      status: 'False'
+      type: ControllersLeading
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: this ControlPlane has no Etcd yet
+      observedGeneration: 1
+      reason: WaitingForDatastore
+      status: 'False'
+      type: BackupReady
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: AccessReady is not True
+      observedGeneration: 1
+      reason: WaitingForAccess
+      status: 'False'
+      type: ControllerManagerHeld
+    - lastTransitionTime: '2026-12-26T17:29:49Z'
+      message: 'not at v1.38.0 yet: kube-apiserver (no version), kube-controller-manager (no version), kube-scheduler (no version), the addons (no version)'
+      observedGeneration: 1
+      reason: RollingOut
+      status: 'True'
+      type: Progressing
+    - lastTransitionTime: '2026-12-26T17:29:50Z'
+      message: 'DatastoreReady: DatastoreClass fast-ssd does not exist; also APIServerReady (WaitingForDatastore), AccessReady (WaitingForAPIServer), AddonsApplied (WaitingForAccess), Reachable (InternalProbeFailed), ControllersLeading (WaitingForAccess)'
+      observedGeneration: 1
+      reason: DatastoreClassNotFound
+      status: 'False'
+      type: Ready
+    - lastTransitionTime: '2026-12-26T17:29:50Z'
+      message: every certificate verifies and is valid beyond its renewal time
+      observedGeneration: 1
+      reason: Issued
+      status: 'True'
+      type: CertificatesReady
+    - lastTransitionTime: '2026-12-26T17:29:50Z'
+      message: no CA expires within 365d
+      observedGeneration: 1
+      reason: Valid
+      status: 'True'
+      type: CAValidityAcceptable
+    - lastTransitionTime: '2026-12-26T17:29:50Z'
+      message: DatastoreReady is not True
+      observedGeneration: 1
+      reason: WaitingForDatastore
+      status: 'False'
+      type: APIServerReady
+    - lastTransitionTime: '2026-12-26T17:29:50Z'
+      message: DatastoreClass fast-ssd does not exist
+      observedGeneration: 1
+      reason: DatastoreClassNotFound
+      status: 'False'
+      type: DatastoreReady
+    endpoint:
+      apiServer:
+        host: 172.18.0.9
+        port: 30530
+      inCluster:
+        host: 172.18.0.9
+        port: 30530
+      konnectivity:
+        host: 172.18.0.9
+        port: 32605
+    observedGeneration: 1
+    target:
+      operatorRevision: v0.1.0-alpha.9+a9397ace2cedfbc3d4a7a41ff9605e87a1b6f09dcc61d1de1309da719d5be53e
+      version: v1.38.0
+now: '2026-12-26T12:00:00Z'

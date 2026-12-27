@@ -1,0 +1,60 @@
+health: failing
+page:
+  sentence: Kubernetes v1.38.0 has not started
+  vitals:
+    - label: Version
+      value: v1.38.0
+    - label: Nodes
+      value: 0 of 0 ready
+    - label: Certificates until
+      value: "2027-12-26"
+  findings:
+    - tone: danger
+      title: "Not ready: DatastoreClassNotFound"
+      message: "DatastoreReady: DatastoreClass fast-ssd does not exist; also APIServerReady (WaitingForDatastore), AccessReady (WaitingForAPIServer), AddonsApplied (WaitingForAccess), Reachable (InternalProbeFailed), ControllersLeading (WaitingForAccess)"
+      explains:
+        - Ready
+        - CertificatesReady
+        - DatastoreReady
+        - APIServerReady
+        - AccessReady
+        - RoutesReady
+        - LoadBalancerReady
+        - AddonsApplied
+        - Reachable
+        - ControllersLeading
+  sections:
+    - title: Change under way
+      summary: RollingOut
+      fields:
+        - label: Progress
+          value: "not at v1.38.0 yet: kube-apiserver (no version), kube-controller-manager (no version), kube-scheduler (no version), the addons (no version)"
+    - title: Endpoints
+      summary: "172.18.0.9"
+      fields:
+        - label: API server
+          value:
+            code: 172.18.0.9:30530
+        - label: In the cluster
+          value:
+            code: 172.18.0.9:30530
+        - label: Konnectivity
+          value:
+            code: 172.18.0.9:32605
+    - title: Access
+      summary: 0 kubeconfig requests
+      table:
+        columns:
+          - Request
+          - User
+          - Access
+          - Ready
+          - Expires
+    - title: Backups
+      summary: 0 backups
+      table:
+        columns:
+          - Backup
+          - State
+          - Kubernetes
+          - Taken

@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
+title: Argo CD
+version: 0.1.0
+twigo: ">=0.1"
+homepage: https://argo-cd.readthedocs.io
+summary: Whether each application matches Git, what drifted, and why a sync failed.
+
+kinds:
+  - group: argoproj.io
+    kind: Application
+    resource: applications
+    versions: [v1alpha1]
+    place: { group: Argo CD, title: Applications }
+
+    # Argo CD prints Healthy for an application it could not compare with Git,
+    # so the unknown sync is asked first.
+    health: >-
+      ${cells[?'Sync Status'].orValue('') == 'Unknown' || cells[?'Health Status'].orValue('') == 'Degraded' ? 'failing'
+        : cells[?'Health Status'].orValue('') in ['Progressing', 'Missing', ''] || cells[?'Sync Status'].orValue('') != 'Synced' ? 'pending'
+        : cells['Health Status'] == 'Suspended' ? 'finished'
+        : 'healthy'}
+
+    variables:
+      sync: "${object.?status.sync.status.orValue('')}"
+      health: "${object.?status.health.status.orValue('')}"
+      revision: "${object.?status.sync.revision.orValue('')}"
+      short: "${vars.revision.substring(0, math.least(7, vars.revision.size()))}"
+      objects: "${object.?status.resources.orValue([])}"
+      drifted: "${vars.objects.filter(o, o.?status.orValue('') == 'OutOfSync')}"
+      errors: "${object.?status.conditions.orValue([]).filter(c, c.type.endsWith('Error'))}"
+      source: "${object.spec.?source.orValue(object.spec.?sources[?0].orValue({}))}"
+      automatic: "${has(object.spec.syncPolicy) && has(object.spec.syncPolicy.automated)}"
+
+    overview:
+      sentence: >-
+        ${vars.sync == 'Synced' ? 'Matches Git at ' + vars.short
+          : vars.sync == 'OutOfSync' ? string(vars.drifted.size()) + ' of ' + string(vars.objects.size()) + ' objects differ from Git'
+          : vars.sync == 'Unknown' ? 'Could not be compared with Git'
+          : 'Not compared with Git yet'}
+      vitals:
+        - { label: Sync, value: "${vars.sync}" }
+        - { label: Health, value: "${vars.health}" }
+        - { label: Goes to, value: "${object.spec.destination.?namespace.orValue('every namespace')}" }
+      findings:
+        - each: "${vars.errors}"
+          tone: danger
+          title: "${item.type == 'ComparisonError' ? 'Could not be compared with Git' : item.type}"
+          message: "${item.message}"
+          explains: ["${item.type}"]
+        - when: "${object.?status.operationState.phase.orValue('') in ['Failed', 'Error']}"
+          tone: danger
+          title: The last sync failed
+          message: "${object.status.operationState.?message.orValue('')}"
+      sections:
+        - title: Objects
+          when: "${vars.objects.size() > 0}"
+          summary: "${vars.drifted.size() == 0 ? string(vars.objects.size()) + ' in sync' : string(vars.drifted.size()) + ' of ' + string(vars.objects.size()) + ' out of sync'}"
+          tone: "${vars.drifted.size() == 0 ? '' : 'warning'}"
+          table:
+            columns: [Kind, Name, Sync]
+            rows: >-
+              ${vars.objects.map(o, [
+                o.kind,
+                {'text': o.name, 'link': {'group': o.?group.orValue(''), 'kind': o.kind, 'namespace': o.?namespace.orValue(''), 'name': o.name}},
+                {'text': o.?status.orValue(''), 'tone': o.?status.orValue('') == 'Synced' ? 'success' : 'warning'}
+              ])}
+        - title: Source
+          fields:
+            - { label: Repository, value: "${vars.source.?repoURL.orValue('')}" }
+            - { label: Path, value: "${vars.source.?path.orValue(vars.source.?chart.orValue(''))}" }
+            - { label: Revision, value: "${vars.source.?targetRevision.orValue('HEAD')}" }
+            - { label: Sync, value: "${vars.automatic ? 'Automatic' : 'By hand'}" }
+        - title: Deployments
+          when: "${object.?status.history.orValue([]).size() > 0}"
+          summary: "${string(object.status.history.size())}"
+          table:
+            columns: [Revision, Deployed]
+            rows: "${object.?status.history.orValue([]).reverse().map(h, [{'code': h.revision.substring(0, math.least(7, h.revision.size()))}, {'time': h.deployedAt}])}"
+
+  - group: argoproj.io
+    kind: ApplicationSet
+    resource: applicationsets
+    versions: [v1alpha1]
+    place: { group: Argo CD, title: Application sets }
+    conditions: { badWhenTrue: [ErrorOccurred] }
+
+  - group: argoproj.io
+    kind: AppProject
+    resource: appprojects
+    versions: [v1alpha1]
+    place: { group: Argo CD, title: Projects }
