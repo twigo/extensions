@@ -1,0 +1,210 @@
+object:
+  apiVersion: kamaji.clastix.io/v1alpha1
+  kind: TenantControlPlane
+  metadata:
+    annotations:
+      kamaji.clastix.io/paused: 'true'
+    creationTimestamp: '2026-12-27T03:49:07Z'
+    finalizers:
+    - finalizer.kamaji.clastix.io
+    - finalizer.kamaji.clastix.io/soot
+    generation: 2
+    name: payments
+    namespace: tenants
+    resourceVersion: '94863'
+    uid: 750faf3c-2db4-4172-8049-567c20ec4125
+  spec:
+    addons:
+      coreDNS: {}
+      kubeProxy: {}
+    controlPlane:
+      deployment:
+        additionalMetadata: {}
+        podAdditionalMetadata: {}
+        registrySettings:
+          apiServerImage: kube-apiserver
+          controllerManagerImage: kube-controller-manager
+          registry: registry.k8s.io
+          schedulerImage: kube-scheduler
+        replicas: 1
+        serviceAccountName: default
+        strategy:
+          rollingUpdate:
+            maxSurge: 100%
+            maxUnavailable: 0
+          type: RollingUpdate
+      service:
+        additionalMetadata: {}
+        serviceType: NodePort
+    dataStore: default
+    kubernetes:
+      admissionControllers:
+      - CertificateApproval
+      - CertificateSigning
+      - CertificateSubjectRestriction
+      - DefaultIngressClass
+      - DefaultStorageClass
+      - DefaultTolerationSeconds
+      - LimitRanger
+      - MutatingAdmissionWebhook
+      - NamespaceLifecycle
+      - PersistentVolumeClaimResize
+      - Priority
+      - ResourceQuota
+      - RuntimeClass
+      - ServiceAccount
+      - StorageObjectInUseProtection
+      - TaintNodesByCondition
+      - ValidatingAdmissionWebhook
+      kubelet:
+        cgroupfs: systemd
+        preferredAddressTypes:
+        - InternalIP
+        - ExternalIP
+        - Hostname
+      version: v1.36.3
+    networkProfile:
+      address: 172.18.0.2
+      clusterDomain: cluster.local
+      dnsServiceIPs:
+      - 10.96.0.10
+      podCidr: 10.244.0.0/16
+      podCidrs:
+      - 10.244.0.0/16
+      port: 31443
+      serviceCidr: 10.96.0.0/16
+      serviceCidrs:
+      - 10.96.0.0/16
+    writePermissions: {}
+  status:
+    addons:
+      coreDNS:
+        enabled: true
+        lastUpdate: '2026-12-27T03:49:45Z'
+      konnectivity:
+        agent: {}
+        certificate: {}
+        clusterrolebinding: {}
+        configMap: {}
+        enabled: false
+        kubeconfig: {}
+        sa: {}
+        service:
+          loadBalancer: {}
+          name: ''
+          namespace: ''
+          port: 0
+      kubeProxy:
+        enabled: true
+        lastUpdate: '2026-12-27T03:49:45Z'
+    certificates:
+      apiServer:
+        checksum: e8fd32ff42c4af5c95bbacc264e54c14
+        lastUpdate: '2026-12-27T03:49:08Z'
+        secretName: payments-api-server-certificate
+      apiServerKubeletClient:
+        checksum: d2eefdcf985efde6a086d435574e0e47
+        lastUpdate: '2026-12-27T03:49:09Z'
+        secretName: payments-api-server-kubelet-client-certificate
+      ca:
+        checksum: 21a44a91476cc7debfe43e68e27b44f6
+        lastUpdate: '2026-12-27T03:49:07Z'
+        secretName: payments-ca
+      frontProxyCA:
+        checksum: 6fd88874fbfad6681a40d3d0114ee17c
+        lastUpdate: '2026-12-27T03:49:08Z'
+        secretName: payments-front-proxy-ca-certificate
+      frontProxyClient:
+        checksum: dc4310df8d1cd88d460c1e3a02e353de
+        lastUpdate: '2026-12-27T03:49:09Z'
+        secretName: payments-front-proxy-client-certificate
+      sa:
+        checksum: 6edb97432ab14c1d967157f0376af0a9
+        lastUpdate: '2026-12-27T03:49:08Z'
+        secretName: payments-sa-certificate
+    conditions:
+    - lastTransitionTime: '2026-12-27T03:49:41Z'
+      message: the Tenant Control Plane is ready
+      observedGeneration: 2
+      reason: Ready
+      status: 'True'
+      type: Ready
+    controlPlaneEndpoint: 172.18.0.2:31443
+    kubeadmPhase:
+      bootstrapToken:
+        checksum: 7dbfa2043413457ab44077a5935a3f64
+        lastUpdate: '2026-12-27T03:49:46Z'
+    kubeadmconfig:
+      checksum: c33392e5068633e15ff5d5708d76ae7a
+      configmapName: payments-kubeadmconfig
+      lastUpdate: '2026-12-27T03:49:07Z'
+    kubeconfig:
+      admin:
+        checksum: 25bed09521ba32e12d2c193467aad75f
+        lastUpdate: '2026-12-27T03:49:09Z'
+        secretName: payments-admin-kubeconfig
+      controllerManager:
+        checksum: 0a2969eadfad808a6cd5559b169be779
+        lastUpdate: '2026-12-27T03:49:10Z'
+        secretName: payments-controller-manager-kubeconfig
+      scheduler:
+        checksum: d1665fbf6426d0266afbfd6b7ac31c88
+        lastUpdate: '2026-12-27T03:49:10Z'
+        secretName: payments-scheduler-kubeconfig
+    kubernetesResources:
+      deployment:
+        availableReplicas: 1
+        conditions:
+        - lastTransitionTime: '2026-12-27T03:49:41Z'
+          lastUpdateTime: '2026-12-27T03:49:41Z'
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: 'True'
+          type: Available
+        - lastTransitionTime: '2026-12-27T03:49:10Z'
+          lastUpdateTime: '2026-12-27T03:49:41Z'
+          message: ReplicaSet "payments-5c657cc64" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: 'True'
+          type: Progressing
+        lastUpdate: '2026-12-27T03:49:41Z'
+        name: payments
+        namespace: tenants
+        observedGeneration: 1
+        readyReplicas: 1
+        replicas: 1
+        selector: kamaji.clastix.io/name=payments
+        terminatingReplicas: 0
+        updatedReplicas: 1
+      service:
+        loadBalancer: {}
+        name: payments
+        namespace: tenants
+        port: 31443
+      version:
+        status: Ready
+        version: v1.36.3
+    observedGeneration: 2
+    storage:
+      certificate:
+        checksum: 8be83306be097fbaa2fc74a11e657b4c
+        lastUpdate: '2026-12-27T03:49:10Z'
+        secretName: payments-datastore-certificate
+      config:
+        checksum: 2dd9c9c92e711b4111a1c1b8811b805f
+        secretName: payments-datastore-config
+      dataStoreName: default
+      driver: etcd
+      setup:
+        checksum: 2dd9c9c92e711b4111a1c1b8811b805f
+        lastUpdate: '2026-12-27T03:49:10Z'
+        schema: 750faf3c-2db4-4172-8049-567c20ec4125
+        user: 750faf3c-2db4-4172-8049-567c20ec4125
+cells:
+  Name: payments
+  Version: v1.36.3
+  Installed Version: v1.36.3
+  Status: Ready
+  Control-Plane endpoint: 172.18.0.2:31443
+  Kubeconfig: payments-admin-kubeconfig
+  Datastore: default

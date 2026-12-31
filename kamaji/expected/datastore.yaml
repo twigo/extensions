@@ -9,34 +9,38 @@ page:
           - Tenant control plane
           - Namespace
         rows:
-          - - link:
-                group: kamaji.clastix.io
-                kind: TenantControlPlane
-                namespace: tenants
-                name: billing
-              text: billing
-            - tenants
-          - - link:
-                group: kamaji.clastix.io
-                kind: TenantControlPlane
-                namespace: tenants
-                name: payments
-              text: payments
-            - tenants
-          - - link:
-                group: kamaji.clastix.io
-                kind: TenantControlPlane
-                namespace: tenants
-                name: reports
-              text: reports
-            - tenants
-          - - link:
-                group: kamaji.clastix.io
-                kind: TenantControlPlane
-                namespace: tenants
-                name: search
-              text: search
-            - tenants
+          - cells:
+              - link:
+                  group: kamaji.clastix.io
+                  kind: TenantControlPlane
+                  namespace: tenants
+                  name: billing
+                text: billing
+              - tenants
+          - cells:
+              - link:
+                  group: kamaji.clastix.io
+                  kind: TenantControlPlane
+                  namespace: tenants
+                  name: payments
+                text: payments
+              - tenants
+          - cells:
+              - link:
+                  group: kamaji.clastix.io
+                  kind: TenantControlPlane
+                  namespace: tenants
+                  name: reports
+                text: reports
+              - tenants
+          - cells:
+              - link:
+                  group: kamaji.clastix.io
+                  kind: TenantControlPlane
+                  namespace: tenants
+                  name: search
+                text: search
+              - tenants
     - title: Endpoints
       summary: "3"
       fields:

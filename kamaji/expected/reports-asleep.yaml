@@ -43,15 +43,51 @@ page:
           - State
           - Updated
         rows:
-          - - CoreDNS
-            - text: "Off"
-              tone: neutral
-            - ""
-          - - kube-proxy
-            - text: "Off"
-              tone: neutral
-            - ""
-          - - Konnectivity
-            - text: "Off"
-              tone: neutral
-            - ""
+          - cells:
+              - CoreDNS
+              - text: "Off"
+                tone: neutral
+              - ""
+          - cells:
+              - kube-proxy
+              - text: "Off"
+                tone: neutral
+              - ""
+          - cells:
+              - Konnectivity
+              - text: "Off"
+                tone: neutral
+              - ""
+actions:
+  wake:
+    form:
+      - name: replicas
+        title: Replicas
+        required: false
+        field:
+          kind: choice
+          value: 2
+          options:
+            - value: 1
+              text: "1"
+              detail: null
+            - value: 2
+              text: "2"
+              detail: null
+            - value: 3
+              text: "3"
+              detail: null
+        problem: null
+    destructive: false
+    patch:
+      spec:
+        controlPlane:
+          deployment:
+            replicas: 2
+  pause:
+    note: What runs goes on, and Kamaji changes nothing of it until it is resumed.
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          kamaji.clastix.io/paused: "true"
