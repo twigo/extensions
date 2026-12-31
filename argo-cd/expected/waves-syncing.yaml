@@ -1,0 +1,126 @@
+health: pending
+page:
+  sentence: 4 of 5 objects differ from Git
+  vitals:
+    - label: Sync
+      value: OutOfSync
+    - label: Health
+      value: Missing
+    - label: Goes to
+      value: waves
+  sections:
+    - title: Objects
+      summary: 4 of 5 out of sync
+      tone: warning
+      table:
+        columns:
+          - Kind
+          - Name
+          - Sync
+        rows:
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: waves
+                  name: backend
+                text: backend
+              - text: OutOfSync
+                tone: warning
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: waves
+                  name: frontend
+                text: frontend
+              - text: OutOfSync
+                tone: warning
+          - cells:
+              - ReplicaSet
+              - link:
+                  group: apps
+                  kind: ReplicaSet
+                  namespace: waves
+                  name: backend
+                text: backend
+              - text: OutOfSync
+                tone: warning
+          - cells:
+              - ReplicaSet
+              - link:
+                  group: apps
+                  kind: ReplicaSet
+                  namespace: waves
+                  name: frontend
+                text: frontend
+              - text: OutOfSync
+                tone: warning
+          - cells:
+              - Job
+              - link:
+                  group: batch
+                  kind: Job
+                  namespace: waves
+                  name: upgrade-sql-schema8088f4c-presync-1798679185
+                text: upgrade-sql-schema8088f4c-presync-1798679185
+              - text: ""
+                tone: warning
+    - title: Source
+      fields:
+        - label: Repository
+          value: https://github.com/argoproj/argocd-example-apps.git
+        - label: Path
+          value: sync-waves
+        - label: Revision
+          value: HEAD
+        - label: Sync
+          value: By hand
+actions:
+  stop:
+    note: What it has applied by now stays.
+    destructive: false
+    patch:
+      status:
+        operationState:
+          phase: Terminating
+  refresh:
+    form:
+      - name: hard
+        title: Render the manifests anew
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          argocd.argoproj.io/refresh: normal
+  automate:
+    form:
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: heal
+        title: Undo changes by hand
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      spec:
+        syncPolicy:
+          automated:
+            enabled: true
+            prune: false
+            selfHeal: false

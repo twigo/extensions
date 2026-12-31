@@ -40,3 +40,5 @@ object:
       revision: HEAD
       status: Unknown
 now: '2026-12-26T12:00:00Z'
+user:
+  username: ann

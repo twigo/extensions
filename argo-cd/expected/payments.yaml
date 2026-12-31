@@ -25,3 +25,88 @@ page:
           value: HEAD
         - label: Sync
           value: By hand
+actions:
+  sync:
+    form:
+      - name: revision
+        title: Revision
+        required: true
+        field:
+          kind: text
+          value: HEAD
+        problem: null
+      - name: scope
+        title: Objects
+        required: false
+        field:
+          kind: choice
+          value: all
+          options:
+            - value: all
+              text: All
+              detail: null
+        problem: null
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: preview
+        title: Dry run
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      operation:
+        initiatedBy:
+          username: ann
+        retry: null
+        sync:
+          dryRun: false
+          prune: false
+          resources: null
+          revision: HEAD
+          syncOptions: null
+  refresh:
+    form:
+      - name: hard
+        title: Render the manifests anew
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          argocd.argoproj.io/refresh: normal
+  automate:
+    form:
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: heal
+        title: Undo changes by hand
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      spec:
+        syncPolicy:
+          automated:
+            enabled: true
+            prune: false
+            selfHeal: false

@@ -18,24 +18,46 @@ page:
           - Name
           - Sync
         rows:
-          - - Service
-            - link:
-                group: ""
-                kind: Service
-                namespace: helm-guestbook
-                name: helm-guestbook
-              text: helm-guestbook
-            - text: OutOfSync
-              tone: warning
-          - - Deployment
-            - link:
-                group: apps
-                kind: Deployment
-                namespace: helm-guestbook
-                name: helm-guestbook
-              text: helm-guestbook
-            - text: OutOfSync
-              tone: warning
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: helm-guestbook
+                  name: helm-guestbook
+                text: helm-guestbook
+              - text: OutOfSync
+                tone: warning
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: ""
+                      kind: Service
+                      name: helm-guestbook
+                      namespace: helm-guestbook
+                  scope: some
+          - cells:
+              - Deployment
+              - link:
+                  group: apps
+                  kind: Deployment
+                  namespace: helm-guestbook
+                  name: helm-guestbook
+                text: helm-guestbook
+              - text: OutOfSync
+                tone: warning
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: apps
+                      kind: Deployment
+                      name: helm-guestbook
+                      namespace: helm-guestbook
+                  scope: some
     - title: Source
       fields:
         - label: Repository
@@ -46,3 +68,95 @@ page:
           value: HEAD
         - label: Sync
           value: By hand
+actions:
+  sync:
+    form:
+      - name: revision
+        title: Revision
+        required: true
+        field:
+          kind: text
+          value: HEAD
+        problem: null
+      - name: scope
+        title: Objects
+        required: false
+        field:
+          kind: choice
+          value: all
+          options:
+            - value: all
+              text: All
+              detail: null
+            - value: drifted
+              text: Out of sync
+              detail: null
+            - value: some
+              text: Choose
+              detail: null
+        problem: null
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: preview
+        title: Dry run
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      operation:
+        initiatedBy:
+          username: ann
+        retry: null
+        sync:
+          dryRun: false
+          prune: false
+          resources: null
+          revision: HEAD
+          syncOptions:
+            - CreateNamespace=true
+  refresh:
+    form:
+      - name: hard
+        title: Render the manifests anew
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          argocd.argoproj.io/refresh: normal
+  automate:
+    form:
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: heal
+        title: Undo changes by hand
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      spec:
+        syncPolicy:
+          automated:
+            enabled: true
+            prune: false
+            selfHeal: false
