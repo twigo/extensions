@@ -167,3 +167,5 @@ object:
       operatorRevision: v0.1.0-alpha.9+a9397ace2cedfbc3d4a7a41ff9605e87a1b6f09dcc61d1de1309da719d5be53e
       version: v1.37.4
 now: '2026-12-26T12:00:00Z'
+user: { username: ann, groups: [platform] }
+actions: { rotate: { credential: ClientCA } }

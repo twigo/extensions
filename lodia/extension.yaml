@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
 title: Lodia
-version: 0.1.0
+version: 0.2.0
 twigo: ">=0.1"
 homepage: https://lodia.io
 summary: Whether each control plane is ready, what changes in it, and what holds it back.
@@ -11,6 +11,21 @@ kinds:
     resource: controlplanes
     versions: [v1alpha1]
     place: { group: Lodia, title: Control planes }
+    owns:
+      - { group: apps, kind: Deployment }
+      - { group: druid.gardener.cloud, kind: Etcd }
+      - { group: "", kind: Service }
+      - { group: gateway.networking.k8s.io, kind: TLSRoute }
+      - { group: gateway.envoyproxy.io, kind: BackendTrafficPolicy }
+      - { group: networking.k8s.io, kind: NetworkPolicy }
+      - { group: policy, kind: PodDisruptionBudget }
+      - { group: "", kind: ConfigMap }
+      - { group: "", kind: Secret }
+      # A restore, a freed space and a rehearsal of an upgrade.
+      - { group: druid.gardener.cloud, kind: EtcdCopyBackupsTask }
+      - { group: druid.gardener.cloud, kind: EtcdOpsTask }
+      - { group: batch, kind: Job }
+      - { group: "", kind: Pod }
 
     # A list row has only the cells the server prints: Version, Ready, Reason.
     # The reasons that wait are those of Lodia's reference of conditions.
@@ -51,6 +66,7 @@ kinds:
       endpoints: "${object.?status.endpoint.orValue({})}"
       backups: "${lists.backups.filter(b, b.spec.controlPlaneRef.name == vars.name)}"
       requests: "${lists.requests.filter(r, r.spec.controlPlaneRef.name == vars.name)}"
+      stores: "${!vars.conditions.exists(c, c.type == 'BackupReady' && c.reason == 'NoBackupStore')}"
 
     overview:
       sentence: >-
@@ -172,11 +188,94 @@ kinds:
                 {'time': b.metadata.creationTimestamp}
               ])}
 
+    actions:
+      - name: backup
+        title: Back Up
+        icon: archive
+        pinned: true
+        many: true
+        when: "${vars.stores && !has(object.metadata.deletionTimestamp)}"
+        create:
+          apiVersion: lodia.io/v1alpha1
+          kind: Backup
+          metadata: { generateName: "${vars.name}-" }
+          spec: { controlPlaneRef: { name: "${vars.name}" } }
+        follow:
+          running: "${created.?status.conditions.orValue([]).filter(c, c.type == 'Ready').map(c, c.message)[?0].orValue('Waiting for Lodia')}"
+          done: "${created.?status.conditions.orValue([]).exists(c, c.type == 'Ready' && c.status == 'True')}"
+          failed: "${created.?status.conditions.orValue([]).filter(c, c.type == 'Ready' && c.reason == 'Failed').map(c, c.message)[?0].orValue('')}"
+
+      - name: upgrade
+        title: Change Version
+        icon: upgrade
+        when: "${!has(object.metadata.deletionTimestamp)}"
+        inputs:
+          - { name: version, title: Kubernetes, text: "${vars.wanted}", required: true }
+        note: >-
+          ${inputs.version.split('.').size() == 3 && inputs.version.split('.')[1] != vars.wanted.split('.')[1]
+            ? 'Lodia goes through each minor version in turn, and does not go back to an older one. It starts at once, whatever the maintenance window.'
+            : 'It starts at once, whatever the maintenance window.'}
+        patch: { spec: { version: "${inputs.version}" } }
+        follow:
+          running: "${vars.change.map(c, c.message)[?0].orValue('Waiting for Lodia')}"
+          done: "${vars.running == vars.wanted && object.status.?observedGeneration.orValue(0) == object.metadata.generation}"
+          failed: "${vars.change.filter(c, c.reason == 'Unsupported').map(c, c.message)[?0].orValue('')}"
+
+      - name: maintain
+        title: Maintain Now
+        icon: resume
+        many: true
+        when: "${!has(object.metadata.deletionTimestamp)}"
+        note: Changes that wait for the maintenance window or for their turn start now. Nothing happens where none waits.
+        patch: { metadata: { annotations: { lodia.io/maintain-requested-at: "${string(now)}" } } }
+        follow:
+          done: "${object.?status.maintenance.lastHandled.orValue('') == object.metadata.annotations['lodia.io/maintain-requested-at']}"
+
+      # Revoking the nodes' certificates takes steps before and after it, so it is not offered.
+      - name: rotate
+        title: Replace a Credential
+        icon: key
+        when: "${!has(object.metadata.deletionTimestamp)}"
+        inputs:
+          - name: credential
+            title: What leaked
+            choice:
+              options:
+                - { value: KubeconfigRequestCA, text: Requested kubeconfigs, detail: every one of them stops working }
+                - { value: ClientCA, text: Client CA, detail: the kubeconfigs of Lodia and the control plane stop working }
+          - name: atOnce
+            title: End the old ones at once, not after a day
+            when: "${inputs.credential == 'KubeconfigRequestCA'}"
+            flag: true
+        destructive: true
+        note: >-
+          ${inputs.credential == 'ClientCA'
+            ? 'Copies of the kubeconfigs that Lodia and the control plane use stop working in about half an hour. The nodes keep working.'
+            : 'Every kubeconfig from a KubeconfigRequest of this control plane stops working.'}
+        create:
+          apiVersion: lodia.io/v1alpha1
+          kind: CredentialRotation
+          metadata: { generateName: "${vars.name}-" }
+          spec:
+            controlPlaneRef: { name: "${vars.name}" }
+            credential: "${inputs.credential}"
+            requestedBy: "${user.username}"
+            gracePeriodSeconds: "${inputs.credential == 'KubeconfigRequestCA' && inputs.atOnce ? 0 : null}"
+        follow:
+          running: "${created.?status.conditions.orValue([]).filter(c, c.type == 'Ready').map(c, c.message)[?0].orValue('Waiting for Lodia')}"
+          done: "${created.?status.conditions.orValue([]).exists(c, c.type == 'Ready' && c.status == 'True')}"
+          failed: "${created.?status.conditions.orValue([]).filter(c, c.type == 'Ready' && c.reason in ['ControlPlaneNotFound', 'PolicyNotEnforced', 'RecordLost']).map(c, c.message)[?0].orValue('')}"
+
   - group: lodia.io
     kind: Backup
     resource: backups
     versions: [v1alpha1]
     place: { group: Lodia, title: Backups }
+    owns:
+      - { group: druid.gardener.cloud, kind: EtcdOpsTask }
+      - { group: druid.gardener.cloud, kind: EtcdCopyBackupsTask }
+      - { group: batch, kind: Job }
+      - { group: "", kind: Secret }
     health: >-
       ${cells['Ready'] == 'True' ? 'finished'
         : cells['Reason'] == null || cells['Reason'] in ['Reconciling', 'WaitingForAPIServer', 'Snapshotting', 'Copying', 'Rehearsing'] ? 'pending'
@@ -205,3 +304,36 @@ kinds:
     resource: datastoreclasses
     versions: [v1alpha1]
     place: { group: Lodia, title: Datastore classes }
+
+  # Of the provider for Cluster API.
+  - group: controlplane.lodia.io
+    kind: LodiaControlPlane
+    resource: lodiacontrolplanes
+    versions: [v1alpha1]
+    owns:
+      - { group: lodia.io, kind: ControlPlane }
+      - { group: lodia.io, kind: ComponentCredential }
+      - { group: "", kind: Secret }
+
+  # etcd-druid's, which runs the etcd of a control plane.
+  - group: druid.gardener.cloud
+    kind: Etcd
+    resource: etcds
+    versions: [v1alpha1]
+    owns:
+      - { group: apps, kind: StatefulSet }
+      - { group: "", kind: Service }
+      - { group: "", kind: ConfigMap }
+      - { group: "", kind: ServiceAccount }
+      - { group: policy, kind: PodDisruptionBudget }
+      - { group: rbac.authorization.k8s.io, kind: Role }
+      - { group: rbac.authorization.k8s.io, kind: RoleBinding }
+      - { group: coordination.k8s.io, kind: Lease }
+      - { group: batch, kind: Job }
+
+  - group: druid.gardener.cloud
+    kind: EtcdCopyBackupsTask
+    resource: etcdcopybackupstasks
+    versions: [v1alpha1]
+    owns:
+      - { group: batch, kind: Job }

@@ -47,15 +47,49 @@ page:
           - State
           - Updated
         rows:
-          - - CoreDNS
-            - text: "On"
-              tone: success
-            - time: "2026-12-27T03:49:57Z"
-          - - kube-proxy
-            - text: "On"
-              tone: success
-            - time: "2026-12-27T03:49:57Z"
-          - - Konnectivity
-            - text: "Off"
-              tone: neutral
-            - ""
+          - cells:
+              - CoreDNS
+              - text: "On"
+                tone: success
+              - time: "2026-12-27T03:49:57Z"
+          - cells:
+              - kube-proxy
+              - text: "On"
+                tone: success
+              - time: "2026-12-27T03:49:57Z"
+          - cells:
+              - Konnectivity
+              - text: "Off"
+                tone: neutral
+              - ""
+actions:
+  upgrade:
+    form:
+      - name: version
+        title: Kubernetes
+        required: true
+        field:
+          kind: text
+          value: v1.36.3
+        problem: null
+    note: Kamaji takes one minor version at a time and none older than this one.
+    destructive: false
+    patch:
+      spec:
+        kubernetes:
+          version: v1.36.3
+  sleep:
+    note: The tenant has no API until it is woken up. Its data stays in the datastore.
+    destructive: false
+    patch:
+      spec:
+        controlPlane:
+          deployment:
+            replicas: 0
+  pause:
+    note: What runs goes on, and Kamaji changes nothing of it until it is resumed.
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          kamaji.clastix.io/paused: "true"

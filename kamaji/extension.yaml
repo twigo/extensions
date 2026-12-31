@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
 title: Kamaji
-version: 0.1.0
+version: 0.2.0
 twigo: ">=0.1"
 homepage: https://kamaji.clastix.io
 summary: Whether each tenant control plane serves, which Kubernetes it runs, and why one does not start.
@@ -11,6 +11,13 @@ kinds:
     resource: tenantcontrolplanes
     versions: [v1alpha1]
     place: { group: Kamaji, title: Tenant control planes }
+    owns:
+      - { group: apps, kind: Deployment }
+      - { group: "", kind: Service }
+      - { group: networking.k8s.io, kind: Ingress }
+      - { group: gateway.networking.k8s.io, kind: TLSRoute }
+      - { group: "", kind: ConfigMap }
+      - { group: "", kind: Secret }
 
     # One that has never run is NotReady from its first second, so it waits rather than fails.
     health: >-
@@ -30,6 +37,7 @@ kinds:
       deployment: "${object.?status.kubernetesResources.deployment.orValue({})}"
       replicas: "${object.spec.controlPlane.?deployment.replicas.orValue(2)}"
       addons: "${object.?status.addons.orValue({})}"
+      paused: "${object.metadata.?annotations[?'kamaji.clastix.io/paused'].hasValue()}"
       blocked: >-
         ${[['blockCreation', 'creating'], ['blockUpdate', 'updating'], ['blockDeletion', 'deleting']]
           .filter(p, object.spec.?writePermissions[?p[0]].orValue(false)).map(p, p[1])}
@@ -63,6 +71,9 @@ kinds:
         - when: "${size(vars.blocked) > 0}"
           tone: warning
           title: "The tenant's API server refuses ${vars.blocked.join(' and ')} objects"
+        - when: "${vars.paused}"
+          tone: warning
+          title: Paused, so Kamaji applies no change to it
 
       sections:
         - title: Control plane
@@ -88,11 +99,69 @@ kinds:
                   - "${vars.addons[?item[0]].enabled.orValue(false) ? {'text': 'On', 'tone': 'success'} : {'text': 'Off', 'tone': 'neutral'}}"
                   - { time: "${vars.addons[?item[0]].lastUpdate.orValue('')}" }
 
+    actions:
+      - name: upgrade
+        title: Change Version
+        icon: upgrade
+        when: "${!vars.paused && vars.replicas > 0 && !has(object.metadata.deletionTimestamp)}"
+        inputs:
+          - { name: version, title: Kubernetes, text: "${vars.wanted}", required: true }
+        note: Kamaji takes one minor version at a time and none older than this one.
+        patch: { spec: { kubernetes: { version: "${inputs.version}" } } }
+        follow:
+          running: "${vars.state + ', runs ' + vars.installed}"
+          # With limited writes Kamaji does not say which version it runs.
+          done: "${vars.installed == vars.wanted && vars.state == 'Ready' || vars.state == 'WriteLimited'}"
+
+      - name: sleep
+        title: Put to Sleep
+        icon: pause
+        many: true
+        when: "${!vars.paused && vars.replicas > 0 && !has(object.metadata.deletionTimestamp)}"
+        note: The tenant has no API until it is woken up. Its data stays in the datastore.
+        patch: { spec: { controlPlane: { deployment: { replicas: 0 } } } }
+        follow:
+          done: "${vars.state == 'Sleeping'}"
+
+      - name: wake
+        title: Wake Up
+        icon: resume
+        many: true
+        when: "${!vars.paused && vars.replicas == 0 && !has(object.metadata.deletionTimestamp)}"
+        inputs:
+          - name: replicas
+            title: Replicas
+            choice:
+              options: [{ value: 1, text: "1" }, { value: 2, text: "2" }, { value: 3, text: "3" }]
+              default: 2
+        patch: { spec: { controlPlane: { deployment: { replicas: "${inputs.replicas}" } } } }
+        follow:
+          done: "${vars.state in ['Ready', 'WriteLimited']}"
+
+      # The annotation counts whatever its value is.
+      - name: pause
+        title: Pause Kamaji
+        icon: stop
+        many: true
+        when: "${!vars.paused && !has(object.metadata.deletionTimestamp)}"
+        note: What runs goes on, and Kamaji changes nothing of it until it is resumed.
+        patch: { metadata: { annotations: { kamaji.clastix.io/paused: "true" } } }
+
+      - name: resume
+        title: Resume Kamaji
+        icon: resume
+        many: true
+        when: "${vars.paused}"
+        patch: { metadata: { annotations: { kamaji.clastix.io/paused: null } } }
+
   - group: kamaji.clastix.io
     kind: DataStore
     resource: datastores
     versions: [v1alpha1]
     place: { group: Kamaji, title: Datastores }
+    owns:
+      - { group: batch, kind: CronJob }
+      - { group: "", kind: Secret }
     health: "${cells['Ready'] == true ? 'healthy' : 'failing'}"
     overview:
       sentence: "${object.spec.driver} for ${size(object.?status.usedBy.orValue([])) == 1 ? '1 control plane' : string(size(object.?status.usedBy.orValue([]))) + ' control planes'}"

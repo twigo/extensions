@@ -1,0 +1,263 @@
+health: healthy
+page:
+  sentence: Matches Git at 8088f4c
+  vitals:
+    - label: Sync
+      value: Synced
+    - label: Health
+      value: Healthy
+    - label: Goes to
+      value: waves
+  sections:
+    - title: Objects
+      summary: 4 in sync
+      table:
+        columns:
+          - Kind
+          - Name
+          - Sync
+        rows:
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: waves
+                  name: backend
+                text: backend
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: ""
+                      kind: Service
+                      name: backend
+                      namespace: waves
+                  scope: some
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: waves
+                  name: frontend
+                text: frontend
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: ""
+                      kind: Service
+                      name: frontend
+                      namespace: waves
+                  scope: some
+          - cells:
+              - ReplicaSet
+              - link:
+                  group: apps
+                  kind: ReplicaSet
+                  namespace: waves
+                  name: backend
+                text: backend
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: apps
+                      kind: ReplicaSet
+                      name: backend
+                      namespace: waves
+                  scope: some
+          - cells:
+              - ReplicaSet
+              - link:
+                  group: apps
+                  kind: ReplicaSet
+                  namespace: waves
+                  name: frontend
+                text: frontend
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: apps
+                      kind: ReplicaSet
+                      name: frontend
+                      namespace: waves
+                  scope: some
+    - title: Source
+      fields:
+        - label: Repository
+          value: https://github.com/argoproj/argocd-example-apps.git
+        - label: Path
+          value: sync-waves
+        - label: Revision
+          value: HEAD
+        - label: Sync
+          value: By hand
+    - title: Deployments
+      summary: "2"
+      table:
+        columns:
+          - Revision
+          - Deployed
+        rows:
+          - cells:
+              - code: e5f4ed8
+              - time: "2026-12-31T01:07:45Z"
+            actions:
+              - action: rollback
+                title: Roll Back to This
+                inputs:
+                  to: 1
+          - cells:
+              - code: 8088f4c
+              - time: "2026-12-31T01:07:14Z"
+            actions:
+              - action: rollback
+                title: Roll Back to This
+                inputs:
+                  to: 0
+actions:
+  sync:
+    form:
+      - name: revision
+        title: Revision
+        required: true
+        field:
+          kind: text
+          value: HEAD
+        problem: null
+      - name: scope
+        title: Objects
+        required: false
+        field:
+          kind: choice
+          value: all
+          options:
+            - value: all
+              text: All
+              detail: null
+            - value: some
+              text: Choose
+              detail: null
+        problem: null
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: preview
+        title: Dry run
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      operation:
+        initiatedBy:
+          username: ann
+        retry: null
+        sync:
+          dryRun: false
+          prune: false
+          resources: null
+          revision: HEAD
+          syncOptions:
+            - CreateNamespace=true
+  refresh:
+    form:
+      - name: hard
+        title: Render the manifests anew
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          argocd.argoproj.io/refresh: normal
+  rollback:
+    form:
+      - name: to
+        title: Deployment
+        required: true
+        field:
+          kind: choice
+          value: 0
+          options:
+            - value: 1
+              text: "#1 e5f4ed8"
+              detail: "2026-12-31T01:07:45Z"
+            - value: 0
+              text: "#0 8088f4c"
+              detail: "2026-12-31T01:07:14Z"
+        problem: null
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    note: It stays out of sync until Git or the application says the same.
+    destructive: false
+    patch:
+      operation:
+        initiatedBy:
+          username: ann
+        sync:
+          prune: false
+          revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+          revisions: null
+          source:
+            path: sync-waves
+            repoURL: https://github.com/argoproj/argocd-example-apps.git
+            targetRevision: HEAD
+          sources: null
+          syncOptions:
+            - CreateNamespace=true
+          syncStrategy:
+            apply: {}
+  automate:
+    form:
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: heal
+        title: Undo changes by hand
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      spec:
+        syncPolicy:
+          automated:
+            enabled: true
+            prune: false
+            selfHeal: false

@@ -17,24 +17,46 @@ page:
           - Name
           - Sync
         rows:
-          - - Service
-            - link:
-                group: ""
-                kind: Service
-                namespace: guestbook
-                name: guestbook-ui
-              text: guestbook-ui
-            - text: Synced
-              tone: success
-          - - Deployment
-            - link:
-                group: apps
-                kind: Deployment
-                namespace: guestbook
-                name: guestbook-ui
-              text: guestbook-ui
-            - text: Synced
-              tone: success
+          - cells:
+              - Service
+              - link:
+                  group: ""
+                  kind: Service
+                  namespace: guestbook
+                  name: guestbook-ui
+                text: guestbook-ui
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: ""
+                      kind: Service
+                      name: guestbook-ui
+                      namespace: guestbook
+                  scope: some
+          - cells:
+              - Deployment
+              - link:
+                  group: apps
+                  kind: Deployment
+                  namespace: guestbook
+                  name: guestbook-ui
+                text: guestbook-ui
+              - text: Synced
+                tone: success
+            actions:
+              - action: sync
+                title: Sync This
+                inputs:
+                  objects:
+                    - group: apps
+                      kind: Deployment
+                      name: guestbook-ui
+                      namespace: guestbook
+                  scope: some
     - title: Source
       fields:
         - label: Repository
@@ -52,5 +74,71 @@ page:
           - Revision
           - Deployed
         rows:
-          - - code: 8088f4c
-            - time: "2026-12-26T18:54:11Z"
+          - cells:
+              - code: 8088f4c
+              - time: "2026-12-26T18:54:11Z"
+actions:
+  sync:
+    form:
+      - name: scope
+        title: Objects
+        required: false
+        field:
+          kind: choice
+          value: all
+          options:
+            - value: all
+              text: All
+              detail: null
+            - value: some
+              text: Choose
+              detail: null
+        problem: null
+      - name: prune
+        title: Prune
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+      - name: preview
+        title: Dry run
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      operation:
+        initiatedBy:
+          username: ann
+        retry: null
+        sync:
+          dryRun: false
+          prune: false
+          resources: null
+          revision: null
+          syncOptions:
+            - CreateNamespace=true
+  refresh:
+    form:
+      - name: hard
+        title: Render the manifests anew
+        required: false
+        field:
+          kind: flag
+          value: false
+        problem: null
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          argocd.argoproj.io/refresh: normal
+  manual:
+    destructive: false
+    patch:
+      spec:
+        syncPolicy:
+          automated:
+            enabled: false

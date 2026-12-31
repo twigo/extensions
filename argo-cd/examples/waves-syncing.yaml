@@ -1,0 +1,111 @@
+---
+cells:
+  Sync Status: OutOfSync
+  Health Status: Missing
+object:
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: '2026-12-31T01:04:57Z'
+    name: waves
+    namespace: argocd
+  operation:
+    initiatedBy:
+      username: ann
+    sync:
+      syncOptions:
+      - CreateNamespace=true
+  spec:
+    destination:
+      namespace: waves
+      server: https://kubernetes.default.svc
+    project: demo
+    source:
+      path: sync-waves
+      repoURL: https://github.com/argoproj/argocd-example-apps.git
+      targetRevision: HEAD
+    syncPolicy:
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: '2026-12-31T01:04:58Z'
+      status: Missing
+    operationState:
+      message: waiting for healthy state of /Namespace/waves
+      operation:
+        initiatedBy:
+          username: ann
+        retry: {}
+        sync:
+          syncOptions:
+          - CreateNamespace=true
+      phase: Running
+      startedAt: '2026-12-31T01:06:25Z'
+      syncResult:
+        resources:
+        - group: ''
+          hookPhase: Running
+          kind: Namespace
+          message: namespace/waves created
+          name: waves
+          namespace: ''
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+        source:
+          path: sync-waves
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+    reconciledAt: '2026-12-31T01:04:57Z'
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: backend
+      namespace: waves
+      status: OutOfSync
+      version: v1
+    - kind: Service
+      name: frontend
+      namespace: waves
+      status: OutOfSync
+      syncWave: 2
+      version: v1
+    - group: apps
+      kind: ReplicaSet
+      name: backend
+      namespace: waves
+      status: OutOfSync
+      version: v1
+    - group: apps
+      kind: ReplicaSet
+      name: frontend
+      namespace: waves
+      status: OutOfSync
+      syncWave: 2
+      version: v1
+    - group: batch
+      hook: true
+      kind: Job
+      name: upgrade-sql-schema8088f4c-presync-1798679185
+      namespace: waves
+      version: v1
+    sourceType: Directory
+    summary:
+      images:
+      - alpine:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: waves
+          server: https://kubernetes.default.svc
+        source:
+          path: sync-waves
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      status: OutOfSync
+user:
+  username: ann

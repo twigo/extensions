@@ -10,7 +10,7 @@ permissions:
 
 env:
   # The commit of Twigo whose checker reads the extensions and writes their index.
-  TWIGO: 334d27f79a47e3bf3752ad2a54f67113511d43dc
+  TWIGO: 73067a38e62d1198379d6e4f80e2be063c70d03e
 
 jobs:
   check:

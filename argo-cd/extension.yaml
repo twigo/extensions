@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/twigo/twigo/main/docs/extension.schema.json
 title: Argo CD
-version: 0.1.0
+version: 0.2.0
 twigo: ">=0.1"
 homepage: https://argo-cd.readthedocs.io
 summary: Whether each application matches Git, what drifted, and why a sync failed.
@@ -25,15 +25,22 @@ kinds:
       health: "${object.?status.health.status.orValue('')}"
       revision: "${object.?status.sync.revision.orValue('')}"
       short: "${vars.revision.substring(0, math.least(7, vars.revision.size()))}"
-      objects: "${object.?status.resources.orValue([])}"
+      # A hook is made anew by each sync, so Argo CD compares none with Git.
+      objects: "${object.?status.resources.orValue([]).filter(o, !o.?hook.orValue(false))}"
       drifted: "${vars.objects.filter(o, o.?status.orValue('') == 'OutOfSync')}"
       errors: "${object.?status.conditions.orValue([]).filter(c, c.type.endsWith('Error'))}"
       source: "${object.spec.?source.orValue(object.spec.?sources[?0].orValue({}))}"
-      automatic: "${has(object.spec.syncPolicy) && has(object.spec.syncPolicy.automated)}"
+      several: "${object.spec.?sources.orValue([]).size() > 0}"
+      automatic: "${object.spec.?syncPolicy.automated.optMap(a, a.?enabled.orValue(true)).orValue(false)}"
+      phase: "${object.?status.operationState.phase.orValue('')}"
+      busy: "${has(object.operation)}"
+      history: "${object.?status.history.orValue([]).reverse()}"
+      prunable: "${vars.objects.filter(o, o.?requiresPruning.orValue(false))}"
 
     overview:
       sentence: >-
-        ${vars.sync == 'Synced' ? 'Matches Git at ' + vars.short
+        ${vars.busy ? 'A sync is under way'
+          : vars.sync == 'Synced' ? 'Matches Git at ' + vars.short
           : vars.sync == 'OutOfSync' ? string(vars.drifted.size()) + ' of ' + string(vars.objects.size()) + ' objects differ from Git'
           : vars.sync == 'Unknown' ? 'Could not be compared with Git'
           : 'Not compared with Git yet'}
@@ -58,12 +65,25 @@ kinds:
           tone: "${vars.drifted.size() == 0 ? '' : 'warning'}"
           table:
             columns: [Kind, Name, Sync]
-            rows: >-
-              ${vars.objects.map(o, [
-                o.kind,
-                {'text': o.name, 'link': {'group': o.?group.orValue(''), 'kind': o.kind, 'namespace': o.?namespace.orValue(''), 'name': o.name}},
-                {'text': o.?status.orValue(''), 'tone': o.?status.orValue('') == 'Synced' ? 'success' : 'warning'}
-              ])}
+            rows:
+              - each: "${vars.objects}"
+                cells:
+                  - "${item.kind}"
+                  - text: "${item.name}"
+                    link:
+                      group: "${item.?group.orValue('')}"
+                      kind: "${item.kind}"
+                      namespace: "${item.?namespace.orValue('')}"
+                      name: "${item.name}"
+                  - text: "${item.?status.orValue('')}"
+                    tone: "${item.?status.orValue('') == 'Synced' ? 'success' : 'warning'}"
+                actions:
+                  - action: sync
+                    title: Sync This
+                    inputs:
+                      scope: some
+                      objects:
+                        - "${{'group': item.?group.orValue(''), 'kind': item.kind, 'namespace': item.?namespace.orValue(''), 'name': item.name}}"
         - title: Source
           fields:
             - { label: Repository, value: "${vars.source.?repoURL.orValue('')}" }
@@ -75,13 +95,152 @@ kinds:
           summary: "${string(object.status.history.size())}"
           table:
             columns: [Revision, Deployed]
-            rows: "${object.?status.history.orValue([]).reverse().map(h, [{'code': h.revision.substring(0, math.least(7, h.revision.size()))}, {'time': h.deployedAt}])}"
+            rows:
+              - each: "${vars.history}"
+                cells:
+                  - { code: "${item.?revision.orValue('').substring(0, math.least(7, item.?revision.orValue('').size()))}" }
+                  - { time: "${item.deployedAt}" }
+                actions:
+                  - { action: rollback, title: Roll Back to This, inputs: { to: "${item.id}" } }
+
+    actions:
+      - name: sync
+        title: Sync
+        icon: sync
+        pinned: true
+        many: true
+        when: "${!vars.busy && !has(object.metadata.deletionTimestamp)}"
+        inputs:
+          - name: revision
+            title: Revision
+            when: "${!vars.automatic && !vars.several}"
+            text: "${vars.source.?targetRevision.orValue('HEAD')}"
+            required: true
+          - name: scope
+            title: Objects
+            choice:
+              options:
+                - { value: all, text: All }
+                - { value: drifted, text: Out of sync, when: "${vars.drifted.size() > 0}" }
+                - { value: some, text: Choose, when: "${vars.objects.size() > 0}" }
+              default: all
+          - name: objects
+            title: Which
+            when: "${inputs.scope == 'some'}"
+            required: true
+            choices:
+              options: >-
+                ${vars.objects.map(o, {
+                  'value': {'group': o.?group.orValue(''), 'kind': o.kind, 'namespace': o.?namespace.orValue(''), 'name': o.name},
+                  'text': o.kind + ' ' + o.name,
+                  'detail': o.?status.orValue('')
+                })}
+          - { name: prune, title: Prune, flag: false }
+          - { name: preview, title: Dry run, flag: false }
+        note: >-
+          ${inputs.preview ? 'Argo CD says what each object would become and changes none.'
+            : inputs.prune && vars.prunable.size() > 0
+              ? 'What Git does not hold is deleted, now ' + vars.prunable.map(o, o.kind + ' ' + o.name).join(', ') + '.'
+            : inputs.prune ? 'What Git does not hold is deleted.' : ''}
+        destructive: "${inputs.prune && !inputs.preview}"
+        patch:
+          operation:
+            initiatedBy: { username: "${user.username}" }
+            retry: "${object.spec.?syncPolicy.retry.orValue(null)}"
+            sync:
+              revision: "${vars.automatic || vars.several ? null : inputs.revision}"
+              prune: "${inputs.prune}"
+              dryRun: "${inputs.preview}"
+              syncOptions: "${object.spec.?syncPolicy.syncOptions.orValue(null)}"
+              resources: >-
+                ${inputs.scope == 'some' ? inputs.objects
+                  : inputs.scope == 'drifted'
+                    ? vars.drifted.map(o, {'group': o.?group.orValue(''), 'kind': o.kind, 'namespace': o.?namespace.orValue(''), 'name': o.name})
+                    : null}
+        follow: &ended
+          running: "${vars.phase == 'Running' && object.status.operationState.?message.orValue('') != '' ? object.status.operationState.message : 'Waiting for Argo CD'}"
+          done: "${!vars.busy && vars.phase == 'Succeeded'}"
+          failed: "${!vars.busy && vars.phase != 'Succeeded' ? object.?status.operationState.message.orValue('It ended as ' + vars.phase) : ''}"
+
+      - name: stop
+        title: Stop Sync
+        icon: stop
+        pinned: true
+        when: "${vars.busy && vars.phase == 'Running'}"
+        note: What it has applied by now stays.
+        patch: { status: { operationState: { phase: Terminating } } }
+        follow:
+          running: Waiting for Argo CD to stop
+          done: "${!vars.busy}"
+
+      - name: refresh
+        title: Refresh
+        icon: restart
+        many: true
+        inputs:
+          - { name: hard, title: Render the manifests anew, flag: false }
+        patch:
+          metadata:
+            annotations: { argocd.argoproj.io/refresh: "${inputs.hard ? 'hard' : 'normal'}" }
+        follow:
+          running: Argo CD compares it with Git
+          done: "${!has(object.metadata.annotations) || !('argocd.argoproj.io/refresh' in object.metadata.annotations)}"
+
+      - name: rollback
+        title: Roll Back
+        icon: back
+        when: "${!vars.busy && !vars.automatic && vars.history.size() > 0}"
+        inputs:
+          - name: to
+            title: Deployment
+            choice:
+              options: >-
+                ${vars.history.map(h, {
+                  'value': h.id,
+                  'text': '#' + string(h.id) + ' ' + h.?revision.orValue(h.?revisions[?0].orValue('')).substring(0, 7),
+                  'detail': h.deployedAt
+                })}
+          - { name: prune, title: Prune, flag: false }
+        note: "It stays out of sync until Git or the application says the same${inputs.prune ? ', and what that deployment did not hold is deleted' : ''}."
+        destructive: "${inputs.prune}"
+        patch:
+          operation:
+            initiatedBy: { username: "${user.username}" }
+            sync:
+              revision: "${vars.history.filter(h, h.id == inputs.to)[0].?revision.orValue(null)}"
+              revisions: "${vars.history.filter(h, h.id == inputs.to)[0].?revisions.orValue(null)}"
+              source: "${vars.history.filter(h, h.id == inputs.to)[0].?source.orValue(null)}"
+              sources: "${vars.history.filter(h, h.id == inputs.to)[0].?sources.orValue(null)}"
+              prune: "${inputs.prune}"
+              syncOptions: "${object.spec.?syncPolicy.syncOptions.orValue(null)}"
+              syncStrategy: { apply: {} }
+        follow: *ended
+
+      - name: automate
+        title: Turn On Auto-Sync
+        icon: resume
+        many: true
+        when: "${!vars.automatic}"
+        inputs:
+          - { name: prune, title: Prune, flag: "${object.spec.?syncPolicy.automated.prune.orValue(false)}" }
+          - { name: heal, title: Undo changes by hand, flag: "${object.spec.?syncPolicy.automated.selfHeal.orValue(false)}" }
+        note: "${inputs.prune ? 'From now on Argo CD deletes what leaves Git.' : ''}"
+        patch:
+          spec: { syncPolicy: { automated: { enabled: true, prune: "${inputs.prune}", selfHeal: "${inputs.heal}" } } }
+
+      - name: manual
+        title: Turn Off Auto-Sync
+        icon: pause
+        many: true
+        when: "${vars.automatic}"
+        patch: { spec: { syncPolicy: { automated: { enabled: false } } } }
 
   - group: argoproj.io
     kind: ApplicationSet
     resource: applicationsets
     versions: [v1alpha1]
     place: { group: Argo CD, title: Application sets }
+    owns: [{ group: argoproj.io, kind: Application }]
     conditions: { badWhenTrue: [ErrorOccurred] }
 
   - group: argoproj.io

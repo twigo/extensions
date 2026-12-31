@@ -1,0 +1,221 @@
+---
+cells:
+  Sync Status: Synced
+  Health Status: Healthy
+object:
+  apiVersion: argoproj.io/v1alpha1
+  kind: Application
+  metadata:
+    creationTimestamp: '2026-12-31T01:04:57Z'
+    name: waves
+    namespace: argocd
+  spec:
+    destination:
+      namespace: waves
+      server: https://kubernetes.default.svc
+    project: demo
+    source:
+      path: sync-waves
+      repoURL: https://github.com/argoproj/argocd-example-apps.git
+      targetRevision: HEAD
+    syncPolicy:
+      syncOptions:
+      - CreateNamespace=true
+  status:
+    controllerNamespace: argocd
+    health:
+      lastTransitionTime: '2026-12-31T01:07:02Z'
+      status: Healthy
+    history:
+    - deployStartedAt: '2026-12-31T01:06:25Z'
+      deployedAt: '2026-12-31T01:07:14Z'
+      id: 0
+      initiatedBy:
+        username: ann
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      source:
+        path: sync-waves
+        repoURL: https://github.com/argoproj/argocd-example-apps.git
+        targetRevision: HEAD
+    - deployStartedAt: '2026-12-31T01:07:14Z'
+      deployedAt: '2026-12-31T01:07:45Z'
+      id: 1
+      initiatedBy:
+        username: ann
+      revision: e5f4ed89fae9d87d46b79a0ef691537d1ccaf2c4
+      source:
+        path: sync-waves
+        repoURL: https://github.com/argoproj/argocd-example-apps.git
+        targetRevision: HEAD
+    operationState:
+      finishedAt: '2026-12-31T01:07:45Z'
+      message: successfully synced (no more tasks)
+      operation:
+        initiatedBy:
+          username: ann
+        retry: {}
+        sync:
+          revision: e5f4ed89fae9d87d46b79a0ef691537d1ccaf2c4
+          syncOptions:
+          - CreateNamespace=true
+      phase: Succeeded
+      startedAt: '2026-12-31T01:07:14Z'
+      syncResult:
+        resources:
+        - group: batch
+          hookPhase: Succeeded
+          hookType: PreSync
+          images:
+          - alpine:latest
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: upgrade-sql-schemae5f4ed8-presync-1798679234
+          namespace: waves
+          status: Synced
+          syncPhase: PreSync
+          version: v1
+        - group: ''
+          hookPhase: Succeeded
+          kind: Service
+          message: service/backend unchanged
+          name: backend
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - nginx:latest
+          kind: ReplicaSet
+          message: replicaset.apps/backend unchanged
+          name: backend
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: batch
+          hookPhase: Succeeded
+          hookType: Sync
+          images:
+          - alpine:latest
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: maint-page-up
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: ''
+          hookPhase: Succeeded
+          kind: Service
+          message: service/frontend unchanged
+          name: frontend
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: apps
+          hookPhase: Succeeded
+          images:
+          - nginx:latest
+          kind: ReplicaSet
+          message: replicaset.apps/frontend unchanged
+          name: frontend
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        - group: batch
+          hookPhase: Succeeded
+          hookType: Sync
+          images:
+          - alpine:latest
+          kind: Job
+          message: Reached expected number of succeeded pods
+          name: maint-page-down
+          namespace: waves
+          status: Synced
+          syncPhase: Sync
+          version: v1
+        revision: e5f4ed89fae9d87d46b79a0ef691537d1ccaf2c4
+        source:
+          path: sync-waves
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+    reconciledAt: '2026-12-31T01:07:45Z'
+    resourceHealthSource: appTree
+    resources:
+    - kind: Service
+      name: backend
+      namespace: waves
+      status: Synced
+      version: v1
+    - kind: Service
+      name: frontend
+      namespace: waves
+      status: Synced
+      syncWave: 2
+      version: v1
+    - group: apps
+      kind: ReplicaSet
+      name: backend
+      namespace: waves
+      status: Synced
+      version: v1
+    - group: apps
+      kind: ReplicaSet
+      name: frontend
+      namespace: waves
+      status: Synced
+      syncWave: 2
+      version: v1
+    - group: batch
+      hook: true
+      kind: Job
+      name: maint-page-down
+      namespace: waves
+      requiresPruning: true
+      syncWave: 3
+      version: v1
+    - group: batch
+      hook: true
+      kind: Job
+      name: maint-page-up
+      namespace: waves
+      requiresPruning: true
+      syncWave: 1
+      version: v1
+    - group: batch
+      hook: true
+      kind: Job
+      name: upgrade-sql-schema8088f4c-presync-1798679185
+      namespace: waves
+      version: v1
+    - group: batch
+      hook: true
+      kind: Job
+      name: upgrade-sql-schemae5f4ed8-presync-1798679234
+      namespace: waves
+      version: v1
+    sourceType: Directory
+    summary:
+      images:
+      - alpine:latest
+      - nginx:latest
+    sync:
+      comparedTo:
+        destination:
+          namespace: waves
+          server: https://kubernetes.default.svc
+        source:
+          path: sync-waves
+          repoURL: https://github.com/argoproj/argocd-example-apps.git
+          targetRevision: HEAD
+      revision: 8088f4c0d970abb09e250248cc97e35623447cb5
+      status: Synced
+user:
+  username: ann
+actions:
+  rollback:
+    to: 0
