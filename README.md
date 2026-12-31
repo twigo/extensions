@@ -4,7 +4,8 @@ The extensions that [Twigo](https://github.com/twigo/twigo) offers on its Extens
 Each folder is one product: where its kinds stand in the side bar, how its objects are doing, and what an object's page says first.
 
 An extension is data.
-It is a file of declarations and [CEL](https://cel.dev) expressions that Twigo evaluates over what it has already read, so it runs no code, makes no request and changes nothing in a cluster.
+It is a file of declarations and [CEL](https://cel.dev) expressions that Twigo evaluates over what it has already read, so it runs no code and makes no request.
+What it can change, such as a sync, is an action: Twigo shows the whole change and sends it only once you confirm.
 
 ## Add or change one
 
