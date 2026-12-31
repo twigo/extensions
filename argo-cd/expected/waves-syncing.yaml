@@ -1,6 +1,6 @@
 health: pending
 page:
-  sentence: 4 of 5 objects differ from Git
+  sentence: A sync is under way
   vitals:
     - label: Sync
       value: OutOfSync
@@ -10,7 +10,7 @@ page:
       value: waves
   sections:
     - title: Objects
-      summary: 4 of 5 out of sync
+      summary: 4 of 4 out of sync
       tone: warning
       table:
         columns:
@@ -57,16 +57,6 @@ page:
                   name: frontend
                 text: frontend
               - text: OutOfSync
-                tone: warning
-          - cells:
-              - Job
-              - link:
-                  group: batch
-                  kind: Job
-                  namespace: waves
-                  name: upgrade-sql-schema8088f4c-presync-1798679185
-                text: upgrade-sql-schema8088f4c-presync-1798679185
-              - text: ""
                 tone: warning
     - title: Source
       fields:

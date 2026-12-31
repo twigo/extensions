@@ -25,7 +25,8 @@ kinds:
       health: "${object.?status.health.status.orValue('')}"
       revision: "${object.?status.sync.revision.orValue('')}"
       short: "${vars.revision.substring(0, math.least(7, vars.revision.size()))}"
-      objects: "${object.?status.resources.orValue([])}"
+      # A hook is made anew by each sync, so Argo CD compares none with Git.
+      objects: "${object.?status.resources.orValue([]).filter(o, !o.?hook.orValue(false))}"
       drifted: "${vars.objects.filter(o, o.?status.orValue('') == 'OutOfSync')}"
       errors: "${object.?status.conditions.orValue([]).filter(c, c.type.endsWith('Error'))}"
       source: "${object.spec.?source.orValue(object.spec.?sources[?0].orValue({}))}"
@@ -38,7 +39,8 @@ kinds:
 
     overview:
       sentence: >-
-        ${vars.sync == 'Synced' ? 'Matches Git at ' + vars.short
+        ${vars.busy ? 'A sync is under way'
+          : vars.sync == 'Synced' ? 'Matches Git at ' + vars.short
           : vars.sync == 'OutOfSync' ? string(vars.drifted.size()) + ' of ' + string(vars.objects.size()) + ' objects differ from Git'
           : vars.sync == 'Unknown' ? 'Could not be compared with Git'
           : 'Not compared with Git yet'}

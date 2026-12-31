@@ -10,7 +10,7 @@ page:
       value: waves
   sections:
     - title: Objects
-      summary: 8 in sync
+      summary: 4 in sync
       table:
         columns:
           - Kind
@@ -95,86 +95,6 @@ page:
                     - group: apps
                       kind: ReplicaSet
                       name: frontend
-                      namespace: waves
-                  scope: some
-          - cells:
-              - Job
-              - link:
-                  group: batch
-                  kind: Job
-                  namespace: waves
-                  name: maint-page-down
-                text: maint-page-down
-              - text: ""
-                tone: warning
-            actions:
-              - action: sync
-                title: Sync This
-                inputs:
-                  objects:
-                    - group: batch
-                      kind: Job
-                      name: maint-page-down
-                      namespace: waves
-                  scope: some
-          - cells:
-              - Job
-              - link:
-                  group: batch
-                  kind: Job
-                  namespace: waves
-                  name: maint-page-up
-                text: maint-page-up
-              - text: ""
-                tone: warning
-            actions:
-              - action: sync
-                title: Sync This
-                inputs:
-                  objects:
-                    - group: batch
-                      kind: Job
-                      name: maint-page-up
-                      namespace: waves
-                  scope: some
-          - cells:
-              - Job
-              - link:
-                  group: batch
-                  kind: Job
-                  namespace: waves
-                  name: upgrade-sql-schema8088f4c-presync-1798679185
-                text: upgrade-sql-schema8088f4c-presync-1798679185
-              - text: ""
-                tone: warning
-            actions:
-              - action: sync
-                title: Sync This
-                inputs:
-                  objects:
-                    - group: batch
-                      kind: Job
-                      name: upgrade-sql-schema8088f4c-presync-1798679185
-                      namespace: waves
-                  scope: some
-          - cells:
-              - Job
-              - link:
-                  group: batch
-                  kind: Job
-                  namespace: waves
-                  name: upgrade-sql-schemae5f4ed8-presync-1798679234
-                text: upgrade-sql-schemae5f4ed8-presync-1798679234
-              - text: ""
-                tone: warning
-            actions:
-              - action: sync
-                title: Sync This
-                inputs:
-                  objects:
-                    - group: batch
-                      kind: Job
-                      name: upgrade-sql-schemae5f4ed8-presync-1798679234
                       namespace: waves
                   scope: some
     - title: Source
