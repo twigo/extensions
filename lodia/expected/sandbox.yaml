@@ -58,3 +58,68 @@ page:
           - State
           - Kubernetes
           - Taken
+actions:
+  backup:
+    destructive: false
+    create:
+      apiVersion: lodia.io/v1alpha1
+      kind: Backup
+      metadata:
+        generateName: sandbox-
+      spec:
+        controlPlaneRef:
+          name: sandbox
+  upgrade:
+    form:
+      - name: version
+        title: Kubernetes
+        required: true
+        field:
+          kind: text
+          value: v1.38.0
+        problem: null
+    note: It starts at once, whatever the maintenance window.
+    destructive: false
+    patch:
+      spec:
+        version: v1.38.0
+  maintain:
+    note: >-
+      Changes that wait for the maintenance window or for their turn start now.
+      Nothing happens where none waits.
+    destructive: false
+    patch:
+      metadata:
+        annotations:
+          lodia.io/maintain-requested-at: "2026-12-26T12:00:00Z"
+  rotate:
+    form:
+      - name: credential
+        title: What leaked
+        required: true
+        field:
+          kind: choice
+          value: ClientCA
+          options:
+            - value: KubeconfigRequestCA
+              text: Requested kubeconfigs
+              detail: every one of them stops working
+            - value: ClientCA
+              text: Client CA
+              detail: the kubeconfigs of Lodia and the control plane stop working
+        problem: null
+    note: >-
+      Copies of the kubeconfigs that Lodia and the control plane use stop working in
+      about half an hour. The nodes keep working.
+    destructive: true
+    create:
+      apiVersion: lodia.io/v1alpha1
+      kind: CredentialRotation
+      metadata:
+        generateName: sandbox-
+      spec:
+        controlPlaneRef:
+          name: sandbox
+        credential: ClientCA
+        gracePeriodSeconds: null
+        requestedBy: ann
